@@ -1,7 +1,16 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "bsonlinecourse.blob.core.windows.net",
+        port: "",
+        pathname: "/**", // This allows all images from this storage account
+      },
+    ],
+  },
 };
 
 export default nextConfig;
