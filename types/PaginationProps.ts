@@ -4,7 +4,7 @@ export interface PaginationProps {
   onPageChange: (page: number) => void;
 }
 
-export interface IPaginatedResponse<T> {
+export interface PaginatedResponse<T> {
   results: T[];
   totalPages: number;
   currentPage: number;

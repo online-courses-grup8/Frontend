@@ -38,7 +38,7 @@ const Footer = () => {
               {CONTACT_INFO.map((item, index) => (
                 <li key={index} className="flex items-center gap-[8px]">
                   <span className="icon">
-                    <img src={getAssetPath("img", item.icon)} alt="icon" />
+                    <img src={getAssetPath("icon", item.icon)} alt="icon" />
                   </span>
                   <a
                     href={item.href}
