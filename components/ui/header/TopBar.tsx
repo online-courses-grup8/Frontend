@@ -6,6 +6,7 @@ const TopBar = () => {
   const phoneImg = getAssetPath("icon", "phone.svg");
   const chatImg = getAssetPath("icon", "chat.svg");
   const avatarImg = getAssetPath("icon", "avatar.svg");
+  const mailSvg = getAssetPath("icon", "mail.svg");
   return (
     <div>
       {" "}
@@ -17,12 +18,7 @@ const TopBar = () => {
             className="flex items-center gap-x-[10px] font-light text-white/80 hover:text-white transition-colors"
           >
             <span className="icon shrink-0 xl:hidden">
-              <Image
-                src="/assets/img/icon/mail.svg"
-                alt="mail"
-                width={14}
-                height={10}
-              />
+              <Image src={mailSvg} alt="mail" width={14} height={10} />
             </span>
             <span>info@example.com</span>
           </a>

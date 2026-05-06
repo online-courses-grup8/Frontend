@@ -2,14 +2,10 @@ import { getAssetPath } from "@/lib/assets";
 import { CourseCardImageProps } from "@/types/course/CourseCardImageProps";
 import Image from "next/image";
 
-const CourseCardImage = ({
-  duration,
-  imageName,
-  iconName,
-}: CourseCardImageProps) => {
+const CourseCardImage = ({ duration, imageName }: CourseCardImageProps) => {
   const imageSrc = getAssetPath("img", imageName);
-  const iconSrc = getAssetPath("icon", iconName);
   const clockSvg = getAssetPath("icon", "clock.svg");
+
   return (
     <div className="group relative mb-[24px] overflow-hidden rounded-[10px]">
       {/* Course Image Wrapper */}

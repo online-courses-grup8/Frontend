@@ -8,14 +8,11 @@ const CourseCard: React.FC<CourseCardProps> = (props) => {
   return (
     <div className="ed-2-single-course mix personal-skill border border-[#e5e5e5] rounded-[10px] p-[20px] group">
       {/* 1. Top Section: Image & Badge */}
-      <CourseCardImage
-        imageName={props.imageName}
-        duration={props.duration}
-        iconName="clock.svg"
-      />
+      <CourseCardImage imageName={props.imageName} duration={props.duration} />
 
       {/* 2. Middle Section: Title, Price, & Stats */}
       <CourseCardContent
+        courseId={props.id}
         level={props.level}
         price={props.price}
         title={props.title}
