@@ -1,5 +1,4 @@
 // ─── Type Imports ─────────────────────────────────────────────────────────────
-import { CourseMeta } from "@/constants/courseDetails/CourseMetaData";
 import { CurriculumData } from "@/types/CourseDetails/CurriculumTab";
 import { InstructorData } from "@/types/CourseDetails/InstructorTab";
 import { CourseReviewData } from "@/types/CourseDetails/ReviewTab";
@@ -36,8 +35,8 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
  * Fetches course-level metadata (e.g. category list, global config).
  * Throws on failure — intended for use in server components where an error boundary handles it.
  */
-export async function getCourseMeta(): Promise<CourseMeta> {
-  return fetchJson<CourseMeta>(
+export async function getCourseMeta(): Promise<CourseMetaProps> {
+  return fetchJson<CourseMetaProps>(
     `${API_BASE_URL}/api/course-meta`,
     REVALIDATE.SHORT,
   );
