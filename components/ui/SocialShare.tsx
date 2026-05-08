@@ -8,9 +8,10 @@ const SocialShare: React.FC<SocialShareProps> = ({
   hoverColour,
   labelFont = "text-black",
   iconColour = "text-[#757277]", // Default fallback
+  className = "",
 }) => {
   return (
-    <div className="flex gap-[28px] items-center justify-center mt-[22px]">
+    <div className={`flex items-center ${className}`}>
       <h6 className={`font-semibold text-[16px] ${labelFont}`}>{label}</h6>{" "}
       <div className="flex gap-[15px] text-[16px]">
         {data.map((social, index) => (
