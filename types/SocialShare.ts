@@ -9,4 +9,5 @@ export interface SocialShareProps {
   hoverColour: string;
   labelFont?: string;
   iconColour?: string;
+  className?: string;
 }
