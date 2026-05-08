@@ -86,6 +86,7 @@ const Footer = () => {
                 label="Follow on"
                 data={SOCIAL_LINKS}
                 hoverColour="text-edyellow"
+                className="gap-[28px] mt-[22px]"
               />
             </div>
           </div>
