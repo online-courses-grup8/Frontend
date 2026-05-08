@@ -12,7 +12,7 @@ const CourseCard: React.FC<CourseCardProps> = (props) => {
 
       {/* 2. Middle Section: Title, Price, & Stats */}
       <CourseCardContent
-        courseId={props.id}
+        slug={props.slug}
         level={props.level}
         price={props.price}
         title={props.title}

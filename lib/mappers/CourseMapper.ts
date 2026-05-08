@@ -9,9 +9,12 @@ import { CourseCardProps } from "@/types/course/CourseCardProps";
 
 export const mapApiToCourseProps = (apiData: any): CourseCardProps => {
   return {
+    slug: apiData.slug,
     title: apiData.title,
     // Mapping thumbnail to imageName
     imageName: apiData.thumbnail,
+
+
 
     // Formatting duration: 800 (assumed minutes) -> "13h 20m"
     // If you prefer just the number as a string: duration: String(apiData.duration)

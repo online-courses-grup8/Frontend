@@ -1,4 +1,5 @@
 export interface CourseCardContentProps {
+  slug: string;
   level: "Beginner" | "Intermediate" | "Expert" | string;
   price: number;
   title: string;
