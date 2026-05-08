@@ -1,54 +1,42 @@
+import { fetchJson, REVALIDATE } from "@/lib/fetchJson";
 import { mapApiToCourseProps } from "@/lib/mappers/CourseMapper";
 import { CourseCardProps } from "@/types/course/CourseCardProps";
 import { PaginatedResponse } from "@/types/PaginationProps";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
-export async function getCourseById(id: string) {
-  const response = await fetch(`${API_BASE_URL}/courses/${id}`, {
-    method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    // Next.js specific caching options:
-    next: { revalidate: 3600 }, // Cache for 1 hour
-  });
+const EMPTY_COURSES: PaginatedResponse<CourseCardProps> = {
+  results: [],
+  totalPages: 0,
+  currentPage: 1,
+  totalItems: 0,
+} as const;
 
-  if (!response.ok) {
-    if (response.status === 404) return null;
-    throw new Error("Failed to fetch data from external API");
+export async function getCourseById(id: string): Promise<unknown | null> {
+  try {
+    return await fetchJson(`${API_BASE_URL}/courses/${id}`, REVALIDATE.LONG);
+  } catch (error: any) {
+    // 404 is expected (course not found) — return null instead of throwing
+    if (error.message?.startsWith("[404]")) return null;
+    throw error;
   }
-
-  return response.json();
 }
 
-export const fetchCourses = async (
+export async function fetchCourses(
   page: number,
   limit: number,
-): Promise<PaginatedResponse<CourseCardProps>> => {
+): Promise<PaginatedResponse<CourseCardProps>> {
   try {
-    const response = await fetch(
+    const data = await fetchJson<{ results: any[]; totalPages: number; currentPage: number; totalItems: number }>(
       `${API_BASE_URL}/api/v1/courses/?page=${page}&limit=${limit}`,
     );
 
-    if (!response.ok) {
-      throw new Error(`Failed to fetch courses: ${response.statusText}`);
-    }
-
-    const data = await response.json();
-
     return {
       ...data,
-      results: data.results.map((item: any) => mapApiToCourseProps(item)),
+      results: data.results.map((item) => mapApiToCourseProps(item)),
     };
   } catch (error) {
-    console.error("Course Fetch Error:", error);
-
-    return {
-      results: [],
-      totalPages: 0,
-      currentPage: page,
-      totalItems: 0,
-    };
+    console.error("[fetchCourses]", error);
+    return { ...EMPTY_COURSES, currentPage: page };
   }
-};
+}
