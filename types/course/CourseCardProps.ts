@@ -1,4 +1,5 @@
 export interface CourseCardProps {
+  slug: string;
   imageName: string;
   duration: string;
   level: string;

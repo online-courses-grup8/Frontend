@@ -1,7 +1,9 @@
 import { getAssetPath } from "@/lib/assets";
 import { CourseCardContentProps } from "@/types/course/CourseCardContentProps";
+import Link from "next/link";
 
 const CourseCardContent = ({
+  slug,
   level,
   price,
   title,
@@ -23,9 +25,12 @@ const CourseCardContent = ({
       </div>
 
       <h5 className="font-semibold text-xl text-edblue mb-6">
-        <a href="#" className="hover:text-edpurple transition-colors">
+        <Link
+          className="hover:text-edpurple transition-colors"
+          href={`/courses/${slug}`}
+        >
           {title}
-        </a>
+        </Link>
       </h5>
 
       <div className="flex flex-wrap items-center gap-x-8 gap-y-2 mb-6">
