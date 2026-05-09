@@ -7,7 +7,7 @@
  */
 
 export const adaptRawDataResponse = (apiData: any, page = 1) => {
-  const limit = Number(process.env.NEXT_PUBLIC_COURSE_PAGE_LIMIT);
+  const limit = Number(6);
 
   return {
     results: apiData.results || [],
