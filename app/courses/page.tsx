@@ -6,11 +6,8 @@ import Pagination from "@/components/ui/Pagination";
 import { useCourses } from "@/hooks/useCourses";
 
 const page = () => {
-  const initialLimitEnv: number = Number(
-    process.env.NEXT_PUBLIC_COURSE_PAGE_LIMIT,
-  );
   const { courses, currentPage, totalPages, setCurrentPage, loading } =
-    useCourses(initialLimitEnv);
+    useCourses();
 
   return (
     <main>
