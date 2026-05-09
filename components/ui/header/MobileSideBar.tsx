@@ -37,8 +37,8 @@ export default function MobileSidebar({ isOpen, onClose }: MobileSidebarProps) {
       {/* Sidebar panel */}
       <div
         ref={sidebarRef}
-        className={`ed-sidebar fixed top-0 left-0 z-[101] h-full w-[300px] bg-white shadow-xl transform transition-transform duration-300 ${
-          isOpen ? "translate-x-0" : "-translate-x-full"
+        className={`ed-sidebar fixed top-0 right-0 z-[101] h-full md:w-50% sm:w-60% xxs:w-full bg-white shadow-xl transform transition-transform duration-300 ${
+          isOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >
         {/* Close button */}
