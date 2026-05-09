@@ -17,7 +17,7 @@ const TopBar = () => {
             href="mailto:info@example.com"
             className="flex items-center gap-x-[10px] font-light text-white/80 hover:text-white transition-colors"
           >
-            <span className="icon shrink-0 xl:hidden">
+            <span className=" shrink-0 xl:hidden">
               <Image src={mailSvg} alt="mail" width={14} height={10} />
             </span>
             <span>info@example.com</span>
@@ -26,7 +26,7 @@ const TopBar = () => {
             href="tel:+20866660112"
             className="flex items-center gap-x-[10px] font-light text-white/80 hover:text-white transition-colors"
           >
-            <span className="icon shrink-0 xl:hidden">
+            <span className=" shrink-0 xl:hidden">
               <Image src={phoneImg} alt="phone" width={16} height={16} />
             </span>
             <span>+208-6666-0112</span>
@@ -46,7 +46,7 @@ const TopBar = () => {
               href="#"
               className="flex items-center gap-x-[10px] font-light text-white/80 hover:text-white transition-colors"
             >
-              <span className="icon shrink-0">
+              <span className="shrink-0">
                 <Image src={chatImg} alt="chat" width={16} height={16} />
               </span>
               Live Chat
@@ -55,7 +55,7 @@ const TopBar = () => {
               href="#"
               className="flex items-center gap-x-[10px] font-light text-white/80 hover:text-white transition-colors"
             >
-              <span className="icon shrink-0">
+              <span className="shrink-0">
                 <Image src={avatarImg} alt="avatar" width={16} height={16} />
               </span>
               Login

@@ -19,10 +19,9 @@ const Footer = () => {
 
   const footerAboutImg = getAssetPath("img", "logo-light.png");
   const submitIconSvg = getAssetPath("icon", "submit-icon.svg");
-
   return (
-    <footer className="bg-edblue relative z-[1] before:absolute before:inset-0 before:-z-[1] before:bg-[url('/assets/img/footer-bg.jpg')] before:opacity-[7%] before:bg-no-repeat before:bg-cover before:bg-center text-white">
-      <div className="max-w-[1320px] mx-auto px-6 xxxl:px-10 xxl:px-12 xl:px-16 md:px-4">
+    <footer className="bg-edblue relative z-[1] before:absolute before:inset-0 before:-z-[1] before:bg-[url('https://bsonlinecourse.blob.core.windows.net/media/assets/img/footer-bg.jpg')] before:opacity-[7%] before:bg-no-repeat before:bg-cover before:bg-center text-white">
+      <div className="max-w-[1320px] mx-auto px-6 xxxl:px-10 xxl:px-12 xl:px-16 md:px-4 ">
         <div className="flex flex-wrap justify-between gap-[35px] pt-[100px] pb-[58px] border-b border-white/20">
           {/* Footer About */}
           <div className="max-w-[370px] w-full xxs:max-w-full">
