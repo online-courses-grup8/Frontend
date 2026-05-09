@@ -37,7 +37,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
  */
 export async function getCourseMeta(): Promise<CourseMetaProps> {
   return fetchJson<CourseMetaProps>(
-    `${API_BASE_URL}/api/course-meta`,
+    `${API_BASE_URL}/api/course-meta/`,
     REVALIDATE.SHORT,
   );
 }
@@ -51,7 +51,7 @@ export async function getCourseReviews(
 ): Promise<CourseReviewData> {
   try {
     const data = await fetchJson(
-      `${API_BASE_URL}/api/v1/courses/${slug}/reviews`,
+      `${API_BASE_URL}/api/v1/courses/${slug}/reviews/`,
     );
     return mapApiToCourseReview(data);
   } catch (error) {
@@ -67,10 +67,7 @@ export async function getCourseReviews(
 export async function getInstructorData(slug: string): Promise<InstructorData> {
   try {
     const api = `${API_BASE_URL}/api/v1/courses/${slug}/instructor/`;
-    console.log(api);
     const data = await fetchJson(api);
-    console.log(data, "HARDCODED");
-
     return courseInstructorAdapter(data);
   } catch (error) {
     console.error("[getInstructorData]", error);
@@ -85,7 +82,7 @@ export async function getInstructorData(slug: string): Promise<InstructorData> {
 export async function getCurriculumData(slug: string): Promise<CurriculumData> {
   try {
     const data = await fetchJson(
-      `${API_BASE_URL}/api/v1/courses/${slug}/curriculum`,
+      `${API_BASE_URL}/api/v1/courses/${slug}/curriculum/`,
     );
     return mapApiToCurriculum(data);
   } catch (error) {
@@ -108,7 +105,7 @@ export async function getCourseData(slug: string): Promise<{
   sidebar: CourseSideBarProps;
 }> {
   const data = await fetchJson<RawCourseResponse>(
-    `${API_BASE_URL}/api/v1/courses/${slug}/overview`,
+    `${API_BASE_URL}/api/v1/courses/${slug}/overview/`,
   );
 
   return {
