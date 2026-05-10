@@ -1,4 +1,5 @@
 "use client";
+import { getAssetPath } from "@/lib/assets";
 import { fetchFaqs, fetchAllFaqs } from "@/services/faq-service";
 import { FaqProps } from "@/types/faq/FaqProps";
 import { useState, useEffect } from "react";
@@ -15,7 +16,7 @@ export const useFaq = (initialLimit: number = 10) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
-
+  const faqImg = getAssetPath("img", "faq-img.jpg");
   useEffect(() => {
     const loadData = async () => {
       setLoading(true);
@@ -41,5 +42,5 @@ export const useFaq = (initialLimit: number = 10) => {
     loadData();
   }, [currentPage, initialLimit]);
 
-  return { faqs, currentPage, totalPages, setCurrentPage, loading };
+  return { faqs, currentPage, totalPages, setCurrentPage, loading, faqImg };
 };
