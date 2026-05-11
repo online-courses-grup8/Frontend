@@ -1,5 +1,5 @@
 import "./globals.css"; // This includes Tailwind + your custom styles
-
+import { Toaster } from "sonner";
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import "@fortawesome/fontawesome-free/css/all.min.css";
@@ -28,6 +28,7 @@ export default function RootLayout({
         <Header />
         {children}
         <Footer />
+        <Toaster position="top-center" richColors />
       </body>
     </html>
   );
