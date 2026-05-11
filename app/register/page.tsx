@@ -1,5 +1,4 @@
 import RegisterForm from "@/components/common/register/RegisterForm";
-import BannerSection from "@/components/ui/Banner";
 
 export default function RegisterPage() {
   return (
