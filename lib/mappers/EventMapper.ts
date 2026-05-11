@@ -8,9 +8,22 @@ import { EventCardProps } from "@/types/event/EventCard";
  */
 export const mapApiToEventProps = (apiData: any): EventCardProps => {
   const eventDate = new Date(apiData.date);
-  
+
   // Format month to short name (e.g., "Oct")
-  const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const monthNames = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+  ];
   const month = monthNames[eventDate.getMonth()];
   const day = String(eventDate.getDate());
   const year = String(eventDate.getFullYear());
@@ -21,11 +34,11 @@ export const mapApiToEventProps = (apiData: any): EventCardProps => {
     if (!timeStr) return "";
     return timeStr.substring(0, 5); // "09:00:00" -> "09:00"
   };
-  
+
   const timeRange = `${formatTime(apiData.start_time)} - ${formatTime(apiData.end_time)}`;
 
   return {
-    id: apiData.id,
+    slug: apiData.slug,
     year: year,
     day: day,
     month: month,
