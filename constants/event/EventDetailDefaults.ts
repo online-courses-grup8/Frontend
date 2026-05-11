@@ -1,0 +1,26 @@
+import { EventDetail } from "@/types/eventDetails/EventDetail";
+
+export const EMPTY_EVENT_DETAIL: EventDetail = {
+  title: "",
+  slug: "",
+  description: "",
+  requirements: null,
+  date: "",
+  startTime: "",
+  endTime: "",
+  hallNumber: null,
+  location: "",
+  latitude: null,
+  longitude: null,
+  isOnline: false,
+  language: "",
+  phone: null,
+  email: null,
+  image: null,
+  image2: null,
+  image3: null,
+  year: "",
+  day: "",
+  month: "",
+  timeRange: "",
+};
