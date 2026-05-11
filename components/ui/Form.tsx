@@ -1,6 +1,8 @@
 "use client";
 import React, { useState } from "react";
 import { StarRating } from "./StarRating";
+import { submitContactForm } from "@/services/contact-service";
+import { toast } from "sonner";
 
 interface FeedbackFormProps {
   title?: string;
@@ -8,28 +10,64 @@ interface FeedbackFormProps {
   textareaLabel?: string;
   textareaPlaceholder?: string;
   buttonText?: string;
+  className?: string;
 }
 
 const FeedbackForm: React.FC<FeedbackFormProps> = ({
-  title = "Write a Review",
+  title,
   showStars = true,
   textareaLabel = "Your Message*",
   textareaPlaceholder = "Your Message",
   buttonText = "Post Review",
+  className = "mt-[50px]",
 }) => {
   const [userRating, setUserRating] = useState<number>(0);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Rating Submitted:", userRating);
-    // Add your submission logic here
+    setIsSubmitting(true);
+    setFieldErrors({});
+    const promise = submitContactForm({
+      name,
+      email,
+      message,
+      ...(showStars && { rating: userRating }),
+    })
+      .then(() => {
+        setName("");
+        setEmail("");
+        setMessage("");
+        setUserRating(0);
+      })
+      .catch((err: any) => {
+        if (err?.isValidationError && err.errors) {
+          setFieldErrors(err.errors);
+        }
+        throw err;
+      })
+      .finally(() => {
+        setIsSubmitting(false);
+      });
+
+    toast.promise(promise, {
+      loading: "Sending your message...",
+      success: "Your message has been sent successfully!",
+      error: (err: any) => err.message || "Failed to send your message. Please try again later.",
+    });
   };
 
   return (
-    <div className="mt-[50px]">
-      <h5 className="font-semibold text-[22px] text-edblue mb-[17px]">
-        {title}
-      </h5>
+    <div className={className}>
+      {title && (
+        <h5 className="font-semibold text-[22px] text-edblue mb-[17px]">
+          {title}
+        </h5>
+      )}
 
       {showStars && (
         <StarRating
@@ -42,6 +80,7 @@ const FeedbackForm: React.FC<FeedbackFormProps> = ({
       <form
         onSubmit={handleSubmit}
         className="grid grid-cols-2 xxs:grid-cols-1 gap-[30px] xs:gap-[20px] text-[16px]"
+        noValidate
       >
         <div>
           <label
@@ -54,9 +93,17 @@ const FeedbackForm: React.FC<FeedbackFormProps> = ({
             type="text"
             id="user-name"
             placeholder="Your Name"
-            className="border border-[#ECECEC] h-[55px] px-[20px] xs:px-[15px] rounded-[4px] w-full focus:outline-none"
+            className={`border h-[55px] px-[20px] xs:px-[15px] rounded-[4px] w-full focus:outline-none ${fieldErrors.name ? "border-red-500" : "border-[#ECECEC]"
+              }`}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
             required
           />
+          {fieldErrors.name && (
+            <p className="text-red-500 text-[14px] mt-[8px]">
+              {fieldErrors.name[0]}
+            </p>
+          )}
         </div>
 
         <div>
@@ -70,9 +117,17 @@ const FeedbackForm: React.FC<FeedbackFormProps> = ({
             type="email"
             id="user-email"
             placeholder="Your Email"
-            className="border border-[#ECECEC] h-[55px] px-[20px] xs:px-[15px] rounded-[4px] w-full focus:outline-none"
+            className={`border h-[55px] px-[20px] xs:px-[15px] rounded-[4px] w-full focus:outline-none ${fieldErrors.email ? "border-red-500" : "border-[#ECECEC]"
+              }`}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             required
           />
+          {fieldErrors.email && (
+            <p className="text-red-500 text-[14px] mt-[8px]">
+              {fieldErrors.email[0]}
+            </p>
+          )}
         </div>
 
         <div className="col-span-2 xxs:col-span-1">
@@ -85,20 +140,31 @@ const FeedbackForm: React.FC<FeedbackFormProps> = ({
           <textarea
             id="user-message"
             placeholder={textareaPlaceholder}
-            className="border border-[#ECECEC] h-[145px] p-[20px] rounded-[4px] w-full focus:outline-none"
+            className={`border h-[145px] p-[20px] rounded-[4px] w-full focus:outline-none ${fieldErrors.message ? "border-red-500" : "border-[#ECECEC]"
+              }`}
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
             required
           ></textarea>
+          {fieldErrors.message && (
+            <p className="text-red-500 text-[14px] mt-[8px]">
+              {fieldErrors.message[0]}
+            </p>
+          )}
         </div>
 
         <div>
           <button
             type="submit"
-            className="bg-edpurple h-[55px] px-[24px] rounded-[10px] text-[16px] font-medium text-white hover:bg-edblue transition-all"
+            disabled={isSubmitting}
+            className="bg-edpurple h-[55px] px-[24px] rounded-[10px] text-[16px] font-medium text-white hover:bg-edblue transition-all disabled:opacity-70 disabled:cursor-not-allowed"
           >
-            {buttonText}
-            <span className="icon pl-[10px]">
-              <i className="fa-solid fa-arrow-right-long"></i>
-            </span>
+            {isSubmitting ? "Submitting..." : buttonText}
+            {!isSubmitting && (
+              <span className="icon pl-[10px]">
+                <i className="fa-solid fa-arrow-right-long"></i>
+              </span>
+            )}
           </button>
         </div>
       </form>
