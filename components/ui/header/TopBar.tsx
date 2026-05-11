@@ -1,7 +1,7 @@
 import { getAssetPath } from "@/lib/assets";
 import Image from "next/image";
 import React from "react";
-
+import Link from "next/link";
 const TopBar = () => {
   const phoneImg = getAssetPath("icon", "phone.svg");
   const chatImg = getAssetPath("icon", "chat.svg");
@@ -51,19 +51,22 @@ const TopBar = () => {
               </span>
               Live Chat
             </a>
-            <a
-              href="#"
+            <Link
+              href="/login"
               className="flex items-center gap-x-[10px] font-light text-white/80 hover:text-white transition-colors"
             >
               <span className="shrink-0">
                 <Image src={avatarImg} alt="avatar" width={16} height={16} />
               </span>
               Login
-            </a>
+            </Link>
           </div>
-          <a href="#" className="ed-btn !h-[60px] !rounded-none sm:!px-[15px]">
-            Guardian Access
-          </a>
+          <Link
+            href="/register"
+            className="ed-btn !h-[60px] !rounded-none sm:!px-[15px]"
+          >
+            Register
+          </Link>
         </div>
       </div>
     </div>
