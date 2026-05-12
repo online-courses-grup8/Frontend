@@ -1,12 +1,25 @@
+"use client";
+
 import { getAssetPath } from "@/lib/assets";
 import Image from "next/image";
-import React from "react";
 import Link from "next/link";
+import { useSession } from "next-auth/react";
+import { logoutAction } from "@/app/actions/auth";
+
+/**
+ * TopBar is a Client Component because its parent (Header) is "use client".
+ * It reads the session via useSession() which is provided by AuthProvider
+ * in the root layout — no extra fetch, no async needed.
+ */
 const TopBar = () => {
   const phoneImg = getAssetPath("icon", "phone.svg");
   const chatImg = getAssetPath("icon", "chat.svg");
   const avatarImg = getAssetPath("icon", "avatar.svg");
   const mailSvg = getAssetPath("icon", "mail.svg");
+
+  const { data: session, status } = useSession();
+  const isLoggedIn = status === "authenticated" && !!session?.user;
+
   return (
     <div>
       {" "}
@@ -51,22 +64,41 @@ const TopBar = () => {
               </span>
               Live Chat
             </a>
-            <Link
-              href="/login"
-              className="flex items-center gap-x-[10px] font-light text-white/80 hover:text-white transition-colors"
-            >
-              <span className="shrink-0">
-                <Image src={avatarImg} alt="avatar" width={16} height={16} />
-              </span>
-              Login
-            </Link>
+
+            {isLoggedIn ? (
+              /* Logout — wrapped in a form so it calls the Server Action */
+              <form action={logoutAction}>
+                <button
+                  type="submit"
+                  className="flex items-center gap-x-[10px] font-light text-white/80 hover:text-white transition-colors cursor-pointer pr-[20px]"
+                >
+                  <span className="shrink-0">
+                    <Image src={avatarImg} alt="avatar" width={16} height={16} />
+                  </span>
+                  Logout
+                </button>
+              </form>
+            ) : (
+              <Link
+                href="/login"
+                className="flex items-center gap-x-[10px] font-light text-white/80 hover:text-white transition-colors"
+              >
+                <span className="shrink-0">
+                  <Image src={avatarImg} alt="avatar" width={16} height={16} />
+                </span>
+                Login
+              </Link>
+            )}
           </div>
-          <Link
-            href="/register"
-            className="ed-btn !h-[60px] !rounded-none sm:!px-[15px]"
-          >
-            Register
-          </Link>
+
+          {!isLoggedIn && (
+            <Link
+              href="/register"
+              className="ed-btn !h-[60px] !rounded-none sm:!px-[15px]"
+            >
+              Register
+            </Link>
+          )}
         </div>
       </div>
     </div>
