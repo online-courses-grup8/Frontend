@@ -13,6 +13,7 @@ import {
   getCurriculumData,
   getInstructorData,
 } from "@/services/course-detail-service";
+import { getAssetPath } from "@/lib/assets";
 interface DetailProps {
   params: Promise<{ slug: string }>;
 }
@@ -37,7 +38,7 @@ export default async function CourseDetails({ params }: DetailProps) {
           {/* Cover */}
           <div className="rounded-[8px] overflow-hidden relative z-[2] before:absolute before:inset-0 before:-z-[0] before:bg-edpurple/20 mb-[40px] md:mb-[25px] xs:mb-[15px]">
             <Image
-              src="/assets/img/course-details-img.jpg"
+              src={getAssetPath("img", "course-details-img.jpg")}
               alt="Course Cover"
               className="rounded-[8px] w-full aspect-[1170/552]"
               width={1170}

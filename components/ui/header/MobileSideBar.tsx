@@ -3,6 +3,7 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { NavItems } from "@/constants/header/TopBarData";
 import NavLink from "./NavLink";
+import { getAsset } from "node:sea";
 
 export default function MobileSidebar({ isOpen, onClose }: MobileSidebarProps) {
   const sidebarRef = useRef<HTMLDivElement>(null);
@@ -45,7 +46,7 @@ export default function MobileSidebar({ isOpen, onClose }: MobileSidebarProps) {
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
           <Link href="/" onClick={onClose}>
             <Image
-              src="/assets/img/logo.png"
+              src={getAsset("img", "/logo.png")}
               alt="Logo"
               width={130}
               height={40}
