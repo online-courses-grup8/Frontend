@@ -1,56 +1,80 @@
 "use client";
 
-import { useRegisterForm } from "@/hooks/useRegisterForm";
+import { useActionState, useState, useRef, useEffect } from "react";
+import { registerAction } from "@/app/actions/auth";
+import { getStrength, strengthMeta } from "@/lib/validations/register";
 import { Field } from "@/components/ui/register/Field";
 import { TextInput } from "@/components/ui/register/TextInput";
 import { EyeToggle } from "@/components/ui/register/EyeToggle";
+import { toast } from "sonner";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+const initialState = { errors: {}, message: undefined, firstName: undefined };
 
 export default function RegisterForm() {
-  const {
-    fileRef,
-    avatar,
-    handleAvatar,
-    firstName, setFirstName,
-    lastName, setLastName,
-    email, setEmail,
-    password, setPassword,
-    confirm, setConfirm,
-    showPw, setShowPw,
-    showConfirm, setShowConfirm,
-    errors,
-    submitted, setSubmitted,
-    isSubmitting,
-    strength,
-    meta,
-    handleSubmit
-  } = useRegisterForm();
+  // ── Server Action state ────────────────────────────────────────────────────
+  const [state, formAction, isPending] = useActionState(
+    registerAction,
+    initialState,
+  );
 
-  if (submitted) {
-    return (
-      <div className="flex flex-col items-center justify-center gap-4 py-10 text-center">
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-500 text-4xl">
-          <i className="fa-solid fa-circle-check"></i>
-        </div>
-        <h2 className="text-2xl font-semibold text-neutral-900">
-          Account created!
-        </h2>
-        <p className="text-sm text-neutral-500">
-          Welcome, {firstName}. You&apos;re all set.
-        </p>
-        <button
-          onClick={() => setSubmitted(false)}
-          className="mt-2 text-sm underline text-neutral-400 hover:text-neutral-600 transition-colors cursor-pointer"
-        >
-          Back to form
-        </button>
-      </div>
-    );
+  // ── Local UI-only state (not sent via server action, handled separately) ──
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [avatar, setAvatar] = useState<string | null>(null);
+  const [showPw, setShowPw] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+  // Mirror password value just for the strength meter (read-only, no onChange needed for submission)
+  const [pwValue, setPwValue] = useState("");
+  const [confirmValue, setConfirmValue] = useState("");
+
+  const strength = getStrength(pwValue);
+  const meta = strengthMeta[strength];
+
+  // ── Toast on global error ──────────────────────────────────────────────────
+  useEffect(() => {
+    if (state.message) toast.error(state.message);
+  }, [state.message]);
+
+  // ── Detect success: state has firstName but no errors and no message ───────
+  const succeeded =
+    state !== initialState &&
+    !!state.firstName &&
+    !state.message &&
+    (!state.errors || Object.keys(state.errors).length === 0);
+
+  function handleAvatar(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (file) setAvatar(URL.createObjectURL(file));
   }
 
+  const router = useRouter();
+  // ── Success screen ─────────────────────────────────────────────────────────
+  useEffect(() => {
+    if (succeeded) {
+      // 1. Trigger the toast
+      toast.success("Account created!", {
+        description: `Welcome, ${state.firstName}.  You've been signed in. `,
+      });
+
+      // 2. Redirect to main/dashboard
+      // If they aren't logged in, you might want to send them to /login instead
+      window.location.href = "/";
+    }
+  }, [succeeded, state.firstName, state.isLoggedIn, router]);
+  // ── Form ───────────────────────────────────────────────────────────────────
   return (
-    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
-      {/* Avatar */}
+    <form action={formAction} noValidate className="flex flex-col gap-5">
+      {/* Global error banner */}
+      {state.message && (
+        <p
+          role="alert"
+          className="rounded-lg bg-red-50 border border-red-200 px-4 py-2 text-sm text-red-600"
+        >
+          {state.message}
+        </p>
+      )}
+
+      {/* Avatar picker — purely client-side, not submitted via name attr */}
       <div className="flex flex-col items-center gap-2">
         <button
           type="button"
@@ -82,61 +106,58 @@ export default function RegisterForm() {
 
       {/* Name row */}
       <div className="grid grid-cols-2 gap-3">
-        <Field label="First name" error={errors.firstName}>
+        <Field label="First name" error={state.errors?.firstName}>
           <TextInput
             id="firstName"
+            name="firstName"
             placeholder="Ada"
-            value={firstName}
-            onChange={(e) => setFirstName(e.target.value)}
             icon={<i className="fa-solid fa-user text-xs"></i>}
             autoComplete="given-name"
-            error={!!errors.firstName}
+            error={!!state.errors?.firstName}
           />
         </Field>
-        <Field label="Last name" error={errors.lastName}>
+        <Field label="Last name" error={state.errors?.lastName}>
           <TextInput
             id="lastName"
+            name="lastName"
             placeholder="Lovelace"
-            value={lastName}
-            onChange={(e) => setLastName(e.target.value)}
             icon={<i className="fa-solid fa-user text-xs"></i>}
             autoComplete="family-name"
-            error={!!errors.lastName}
+            error={!!state.errors?.lastName}
           />
         </Field>
       </div>
 
       {/* Email */}
-      <Field label="Email address" error={errors.email}>
+      <Field label="Email address" error={state.errors?.email}>
         <TextInput
           id="email"
+          name="email"
           type="email"
           placeholder="ada@example.com"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
           icon={<i className="fa-solid fa-envelope text-xs"></i>}
           autoComplete="email"
-          error={!!errors.email}
+          error={!!state.errors?.email}
         />
       </Field>
 
       {/* Password */}
-      <Field label="Password" error={errors.password}>
+      <Field label="Password" error={state.errors?.password}>
         <div className="relative">
           <TextInput
             id="password"
+            name="password"
             type={showPw ? "text" : "password"}
             placeholder="Create a password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
             icon={<i className="fa-solid fa-lock text-xs"></i>}
             autoComplete="new-password"
-            error={!!errors.password}
+            error={!!state.errors?.password}
             paddingRight
+            onChange={(e) => setPwValue(e.target.value)}
           />
           <EyeToggle show={showPw} onToggle={() => setShowPw((v) => !v)} />
         </div>
-        {password.length > 0 && (
+        {pwValue.length > 0 && (
           <div className="mt-2 space-y-1">
             <div className="flex gap-1">
               {[1, 2, 3, 4].map((i) => (
@@ -158,41 +179,43 @@ export default function RegisterForm() {
       </Field>
 
       {/* Confirm password */}
-      <Field label="Confirm password" error={errors.confirm}>
+      <Field label="Confirm password" error={state.errors?.confirm}>
         <div className="relative">
           <TextInput
             id="confirm"
+            name="confirm"
             type={showConfirm ? "text" : "password"}
             placeholder="Repeat your password"
-            value={confirm}
-            onChange={(e) => setConfirm(e.target.value)}
             icon={<i className="fa-solid fa-lock text-xs"></i>}
             autoComplete="new-password"
-            error={!!errors.confirm}
+            error={!!state.errors?.confirm}
             paddingRight
+            onChange={(e) => setConfirmValue(e.target.value)}
           />
           <EyeToggle
             show={showConfirm}
             onToggle={() => setShowConfirm((v) => !v)}
           />
         </div>
-        {confirm.length > 0 && !errors.confirm && password === confirm && (
-          <p className="mt-1 text-[11px] font-medium text-emerald-600">
-            <i className="fa-solid fa-circle-check mr-1"></i>
-            Passwords match
-          </p>
-        )}
+        {confirmValue.length > 0 &&
+          !state.errors?.confirm &&
+          pwValue === confirmValue && (
+            <p className="mt-1 text-[11px] font-medium text-emerald-600">
+              <i className="fa-solid fa-circle-check mr-1"></i>
+              Passwords match
+            </p>
+          )}
       </Field>
 
       <button
         type="submit"
-        disabled={isSubmitting}
+        disabled={isPending}
         className="mt-1 w-full rounded-lg bg-edblue py-3 text-sm font-medium text-white transition-all hover:bg-edpurple active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-neutral-400 focus:ring-offset-2 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed disabled:active:scale-100"
       >
-        {isSubmitting ? (
+        {isPending ? (
           <i className="fa-solid fa-spinner fa-spin mr-2"></i>
         ) : null}
-        {isSubmitting ? "Creating account..." : "Create account"}
+        {isPending ? "Creating account…" : "Create account"}
       </button>
 
       <p className="text-center text-xs text-neutral-400">
@@ -207,4 +230,3 @@ export default function RegisterForm() {
     </form>
   );
 }
-
