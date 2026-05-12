@@ -14,6 +14,7 @@ export const EMPTY_EVENT_DETAIL: EventDetail = {
   longitude: null,
   isOnline: false,
   language: "",
+  requirementsList: [],
   phone: null,
   email: null,
   image: null,
