@@ -1,6 +1,12 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+} from "react";
 import { CartItem } from "@/types/payment/CartItem";
 import { CartService } from "@/services/cart-service";
 import { useSession } from "next-auth/react";
@@ -17,7 +23,9 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const CartProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
   const { data: session } = useSession();
   const [items, setItems] = useState<CartItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -25,8 +33,15 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const refreshCart = useCallback(async () => {
     try {
       setIsLoading(true);
-      const cartItems = await CartService.getCartItems(session?.user?.accessToken);
-      setItems(cartItems);
+      const cartItems = await CartService.getCartItems(
+        session?.user?.accessToken,
+      );
+      // Check if the payload exists and contains the items array
+      if (cartItems) {
+        setItems(cartItems); // Set state to the ARRAY, not the object
+      } else {
+        setItems([]); // Fallback
+      }
     } catch (error) {
       console.error("[CartProvider] Fetch error:", error);
     } finally {
@@ -53,7 +68,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     await refreshCart();
   };
 
-  const totalPrice = items.reduce((acc, item) => acc + item.price * (item.quantity || 1), 0);
+  const totalPrice = (items || []).reduce(
+    (acc, item) => acc + item.price * (item.quantity || 1),
+    0,
+  );
 
   return (
     <CartContext.Provider
