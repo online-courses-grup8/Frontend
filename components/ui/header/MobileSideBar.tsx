@@ -46,7 +46,7 @@ export default function MobileSidebar({ isOpen, onClose }: MobileSidebarProps) {
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
           <Link href="/" onClick={onClose}>
             <Image
-              src={getAssetPath("img", "/logo.png")}
+              src={getAssetPath("img", "logo.png")}
               alt="Logo"
               width={130}
               height={40}
