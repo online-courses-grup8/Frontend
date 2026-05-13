@@ -1,4 +1,6 @@
+import { mapApiToCartItem } from "@/lib/mappers/CartMapper";
 import { CartItem } from "@/types/payment/CartItem";
+import { toast } from "sonner";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 const LOCAL_STORAGE_KEY = "ed_cart_items";
@@ -14,26 +16,30 @@ export const CartService = {
    * Fetches all items currently in the cart.
    * @param accessToken - Optional session token for authenticated API calls.
    */
+  /**
+   * Fetches all items currently in the cart.
+   * @param accessToken - Optional session token for authenticated API calls.
+   */
   async getCartItems(accessToken?: string): Promise<CartItem[]> {
     // --- 1. Authenticated Path (with Sync Logic) ---
     if (accessToken) {
       // Check if there are local items to "merge" before fetching
       if (typeof window !== "undefined") {
         const storedItems = localStorage.getItem(LOCAL_STORAGE_KEY);
-
         if (storedItems) {
           try {
             const localItems: CartItem[] = JSON.parse(storedItems);
 
             if (localItems.length > 0) {
-              // Push local items to the server
-              await fetch(`${API_BASE_URL}/api/v1/cart/merge`, {
+              const apiRequest = localItems.map((item) => item.courseId);
+
+              await fetch(`${API_BASE_URL}/api/v1/cart/sync/`, {
                 method: "POST",
                 headers: {
                   Authorization: `Bearer ${accessToken}`,
                   "Content-Type": "application/json",
                 },
-                body: JSON.stringify({ items: localItems }),
+                body: JSON.stringify({ course_ids: apiRequest }),
               });
 
               // Clean up local storage after successful merge
@@ -57,8 +63,10 @@ export const CartService = {
         if (!response.ok) {
           throw new Error(`[${response.status}] Failed to fetch cart items`);
         }
-
-        return await response.json();
+        const data = await response.json();
+        // Defensive check for nested data structure
+        const items = data.payload?.items || data.items || [];
+        return Array.isArray(items) ? items.map(mapApiToCartItem) : [];
       } catch (error) {
         console.error("[CartService.getCartItems] API Error:", error);
         return [];
@@ -67,11 +75,13 @@ export const CartService = {
 
     // --- 2. Unauthenticated Path (Client-side only) ---
     if (typeof window !== "undefined") {
-      const storedItems = localStorage.getItem(LOCAL_STORAGE_KEY);
       try {
-        return storedItems ? JSON.parse(storedItems) : [];
+        const storedItems = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (!storedItems) return [];
+        const parsed = JSON.parse(storedItems);
+        return Array.isArray(parsed) ? parsed : [];
       } catch (e) {
-        console.error("[CartService.getCartItems] LocalStorage Parse Error:", e);
+        console.error("[CartService.getCartItems] LocalStorage Error:", e);
         return [];
       }
     }
@@ -87,29 +97,47 @@ export const CartService = {
   async addToCart(item: CartItem, accessToken?: string): Promise<void> {
     if (accessToken) {
       try {
-        const response = await fetch(`${API_BASE_URL}/api/v1/cart/`, {
+        const response = await fetch(`${API_BASE_URL}/api/v1/cart/add/`, {
           method: "POST",
           headers: {
             Authorization: `Bearer ${accessToken}`,
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ courseId: item.id }), // Assuming backend needs courseId
+          body: JSON.stringify({ course_id: item.courseId }),
         });
 
+        // 1. Parse the JSON response regardless of status
+        const result = await response.json();
+
         if (!response.ok) {
-          throw new Error(`[${response.status}] Failed to add item to cart`);
+          // 2. Extract the specific error message from the payload
+          const errorMessage =
+            result.errorMessage?.detail || "Failed to add item to cart";
+
+          // 3. Show the specific backend message (e.g., "Course is already in your cart.")
+          toast.error(errorMessage);
+          return;
         }
+
+        toast.success(`${item.title} added to cart`);
       } catch (error) {
-        console.error("[CartService.addToCart] API Error:", error);
+        console.error("[CartService.addToCart] Network/Runtime Error:", error);
+        toast.error("A connection error occurred.");
       }
     } else if (typeof window !== "undefined") {
       const items = await this.getCartItems();
-      const isAlreadyInCart = items.some((existing) => existing.id === item.id);
+      const isAlreadyInCart = items.some(
+        (existing) => Number(existing.courseId) === Number(item.courseId),
+      );
 
-      if (!isAlreadyInCart) {
-        const updatedItems = [...items, { ...item, quantity: 1 }];
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(updatedItems));
+      if (isAlreadyInCart) {
+        toast.warning("This course is already in your cart.");
+        return;
       }
+
+      const updatedItems = [...items, { ...item, quantity: 1 }];
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(updatedItems));
+      toast.success(`${item.title} added to cart`);
     }
   },
 
@@ -119,29 +147,38 @@ export const CartService = {
    * @param accessToken - Optional session token for authenticated API calls.
    */
   async removeFromCart(
-    itemId: number | string,
+    cartItemId: number | string,
     accessToken?: string,
   ): Promise<void> {
     if (accessToken) {
       try {
-        const response = await fetch(`${API_BASE_URL}/api/v1/cart/${itemId}/`, {
-          method: "DELETE",
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-            "Content-Type": "application/json",
+        const response = await fetch(
+          `${API_BASE_URL}/api/v1/cart/remove/${cartItemId}/`,
+          {
+            method: "DELETE",
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
+            },
           },
-        });
+        );
 
         if (!response.ok) {
-          throw new Error(`[${response.status}] Failed to remove item from cart`);
+          throw new Error(
+            `[${response.status}] Failed to remove item from cart`,
+          );
         }
+        toast.success("Item removed from cart");
       } catch (error) {
         console.error("[CartService.removeFromCart] API Error:", error);
+        toast.error("Failed to remove item from cart");
       }
     } else if (typeof window !== "undefined") {
       const items = await this.getCartItems();
-      const updatedItems = items.filter((item) => item.id !== itemId);
+      const updatedItems = items.filter(
+        (item) => Number(item.id) !== Number(cartItemId),
+      );
       localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(updatedItems));
+      toast.success("Item removed from cart");
     }
   },
 
