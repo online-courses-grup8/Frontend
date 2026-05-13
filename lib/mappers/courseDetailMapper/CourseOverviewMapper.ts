@@ -38,6 +38,11 @@ export const mapApiToCourseMeta = (data: RawCourseResponse): CourseMetaProps => 
 });
 
 export const mapApiToSidebar = (data: RawCourseResponse): CourseSideBarProps => ({
+  id: data.id,
+  title: data.title,
+  price: parseFloat(data.price),
+  image: data.thumbnail,
+  url: `/courses/${data.slug}`,
   level: capitalize(data.level),
   duration: formatDurationHours(data.duration),
   lessons: data.lesson_count,
