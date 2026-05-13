@@ -6,6 +6,7 @@ import "@fortawesome/fontawesome-free/css/all.min.css";
 import Header from "../components/common/header/Header";
 import Footer from "@/components/common/footer/Footer";
 import AuthProvider from "@/components/common/auth/AuthProvider";
+import { CartProvider } from "@/context/CartProvider";
 import { auth } from "@/auth";
 
 export const metadata: Metadata = {
@@ -41,9 +42,11 @@ export default async function RootLayout({
          * the session value from the server render.
          */}
         <AuthProvider session={session}>
-          <Header />
-          {children}
-          <Footer />
+          <CartProvider>
+            <Header />
+            {children}
+            <Footer />
+          </CartProvider>
           <Toaster position="top-center" richColors />
         </AuthProvider>
       </body>

@@ -1,3 +1,4 @@
+"use client";
 import { useState, useEffect } from "react";
 
 export function useIsMobile(query = "(max-width: 1199px)") {
