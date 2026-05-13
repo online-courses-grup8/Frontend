@@ -3,11 +3,25 @@ export interface LoginFormValues {
   password: string;
 }
 
-export function validateLoginForm(values: LoginFormValues): Record<string, string> {
+export function validateLoginForm(
+  values: LoginFormValues,
+): Record<string, string> {
   const errs: Record<string, string> = {};
-  if (!values.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email))
+
+  // Email validation
+  if (
+    !values.email.trim() ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)
+  ) {
     errs.email = "Enter a valid email address";
-  if (!values.password)
+  }
+
+  // Password validation: Required + Min Length 8
+  if (!values.password) {
     errs.password = "Password is required";
+  } else if (values.password.length < 8) {
+    errs.password = "Password must be at least 8 characters long";
+  }
+
   return errs;
 }
