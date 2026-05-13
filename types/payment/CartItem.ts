@@ -1,8 +1,9 @@
 export interface CartItem {
-  id: number | string;
+  id: number; // Unique ID (Cart Item ID for API, Course ID for local)
+  courseId: number; // Always the Course ID
   title: string;
   price: number;
   image: string;
   url: string;
-  quantity?: number; // Optional, in case you add quantity logic later
+  quantity?: number;
 }
