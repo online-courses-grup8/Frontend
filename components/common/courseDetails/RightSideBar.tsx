@@ -1,4 +1,4 @@
-"use client"
+"use client";
 import SocialShare from "@/components/ui/SocialShare";
 import {
   sidebarConfig,
@@ -60,7 +60,6 @@ const RightSideBar = ({ sidebarData }: { sidebarData: CourseSideBarProps }) => {
           })}
         </ul>
 
-        {/* ... rest of your code ... */}
         <div className="space-y-[12px]">
           <button
             onClick={() => addToCart(mapCourseSidebarToCartItem(sidebarData))}

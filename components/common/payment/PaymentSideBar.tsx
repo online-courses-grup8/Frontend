@@ -2,24 +2,20 @@
 
 import { CartDrawerProps } from "@/types/payment/CartDrawerProps";
 import React from "react";
-import { CartService } from "@/services/cart-service";
-import { useSession } from "next-auth/react";
+import Link from "next/link";
+import Image from "next/image";
+import { useCart } from "@/hooks/useCart";
 
 // Using the interfaces defined above
 const CartDrawer: React.FC<CartDrawerProps> = ({
   isOpen,
   setIsOpen,
   items,
-  onRemoveItem,
 }) => {
-  const { data: session } = useSession();
-  const totalPrice = items.reduce((acc, item) => acc + item.price, 0);
+  const { removeFromCart, totalPrice } = useCart();
 
   const handleRemove = async (id: number | string) => {
-    // Call the service
-    await CartService.removeFromCart(id, session?.user?.accessToken);
-    // Call the callback to update UI
-    if (onRemoveItem) onRemoveItem(id);
+    await removeFromCart(id);
   };
 
   return (
@@ -51,16 +47,21 @@ const CartDrawer: React.FC<CartDrawerProps> = ({
               key={item.id}
               className="flex items-center gap-[20px] py-[30px] px-[25px] border-b border-edgray/20"
             >
-              <img
+              <Image
                 src={item.image}
                 alt={item.title}
+                width={74}
+                height={74}
                 className="rounded-[10px] shrink-0 w-[70px]"
               />
               <div className="grow">
                 <h6 className="font-medium text-[18px] text-edblue leading-tight">
-                  <a href={item.url} className="hover:text-edpurple">
+                  <Link
+                    href={`courses/${item.url}`}
+                    className="hover:text-edpurple"
+                  >
                     {item.title}
-                  </a>
+                  </Link>
                 </h6>
                 <h6 className="font-medium text-edgray mt-1">
                   ${item.price.toFixed(2)}
@@ -68,7 +69,7 @@ const CartDrawer: React.FC<CartDrawerProps> = ({
               </div>
               <button
                 onClick={() => handleRemove(item.id)}
-                className="text-[20px] text-edgray hover:text-edpurple"
+                className="text-[20px] text-edgray hover:text-edpurple cursor-pointer"
               >
                 ×
               </button>
