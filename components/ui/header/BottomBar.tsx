@@ -142,7 +142,6 @@ const BottomBar = ({
         items={items}
         isOpen={isCartOpen}
         setIsOpen={setIsCartOpen}
-        onRemoveItem={() => refreshCart()}
       />
     </>
   );
