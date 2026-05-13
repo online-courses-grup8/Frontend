@@ -4,7 +4,7 @@ import { EmailValidation } from "@/lib/validations/newsNotification";
 import { submitNewsNotificationForm } from "@/services/news-notification-service";
 import { toast } from "sonner";
 
-export const useNewsSubscription = () => {
+export const useNewsNotification = () => {
   const handleSubscribe = async (email: string) => {
     // 1. Client-side validation using your schema
     const result = EmailValidation.safeParse({ email });
