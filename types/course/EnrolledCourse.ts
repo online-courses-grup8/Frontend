@@ -1,5 +1,8 @@
 import { CourseCardProps } from "./CourseCardProps";
 
-export interface EnrolledCourse extends CourseCardProps {
+export interface EnrolledCourseProps extends Omit<
+  CourseCardProps,
+  "price" | "currency"
+> {
   progress: number;
 }
