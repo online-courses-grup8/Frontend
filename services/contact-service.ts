@@ -15,16 +15,20 @@ export async function submitContactForm(data: ContactRequest): Promise<any> {
     if (!response.ok) {
       const errorData = await response.json();
 
-      if (errorData?.error && typeof errorData.error === "object") {
+      if (
+        errorData?.errorMessage &&
+        typeof errorData.errorMessage === "object"
+      ) {
         throw {
           isValidationError: true,
           message: "Please fix the validation errors below.",
-          errors: errorData.error,
+          errors: errorData.errorMessage,
         };
       }
 
       throw new Error(
-        errorData?.message || `[${response.status}] Failed to submit contact form: ${response.statusText}`,
+        errorData?.message ||
+          `[${response.status}] Failed to submit contact form: ${response.statusText}`,
       );
     }
 
