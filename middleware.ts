@@ -6,7 +6,7 @@ import type { NextRequest } from "next/server";
  * Routes that require the user to be authenticated.
  * Unauthenticated visitors are redirected to /login.
  */
-const PROTECTED_ROUTES = ["/dashboard", "/profile", "/my-courses"];
+const PROTECTED_ROUTES = ["/dashboard", "/profile", "/my-courses", "/checkout"];
 
 /**
  * Routes that authenticated users should NOT see
