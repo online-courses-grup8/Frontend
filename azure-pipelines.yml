@@ -41,5 +41,6 @@ steps:
         docker stop frontend-app 2>/dev/null || true
         docker rm frontend-app 2>/dev/null || true
         docker run -d --name frontend-app --restart always --network app-network -e NEXTAUTH_URL=$(NEXTAUTH_URL) -e AUTH_TRUST_HOST=$(AUTH_TRUST_HOST) -e NEXTAUTH_SECRET=$(NEXTAUTH_SECRET) -p 3000:3000 $(ACR_LOGIN_SERVER)/frontend-app:latest
+        docker image prune -f
         docker ps | grep frontend-app
         docker logs frontend-app --tail 20
