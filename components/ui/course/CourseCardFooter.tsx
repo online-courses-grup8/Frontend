@@ -11,7 +11,7 @@ const CourseCardFooter = ({
   const authorImgSrc = getAssetPath("img", authorImageName);
 
   return (
-    <div className="flex flex-wrap gap-x-5 gap-y-4 justify-between items-center border-t border-edgray/20 pt-6 mt-6">
+    <div className="flex flex-nowrap gap-x-5 gap-y-4 justify-between items-center border-t border-edgray/20 pt-6 mt-6">
       {/* Course Author */}
       <div className="flex items-center gap-2">
         <img
