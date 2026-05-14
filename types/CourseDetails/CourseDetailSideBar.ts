@@ -7,6 +7,11 @@ export interface CourseRightBarProps {
 }
 
 export interface CourseSideBarProps {
+  id: number;    // Course ID for add to cart
+  title: string;
+  price: number;
+  image: string;
+  url: string;
   level: string;
   duration: string;
   lessons: number;

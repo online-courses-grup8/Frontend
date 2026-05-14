@@ -1,8 +1,13 @@
+"use client";
 import Link from "next/link";
 import Image from "next/image";
 import { NavItems } from "@/constants/header/TopBarData";
 import { getAssetPath } from "@/lib/assets";
 import NavLink from "./NavLink";
+import { useState } from "react";
+import CartDrawer from "@/components/common/payment/PaymentSideBar";
+import { useCart } from "@/hooks/useCart";
+
 const BottomBar = ({
   isMobile,
   openSidebar,
@@ -11,6 +16,9 @@ const BottomBar = ({
   isSticky,
 }: BottomBarProps) => {
   const logoImg = getAssetPath("img", "logo.png");
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const { items, refreshCart } = useCart();
+
   return (
     <>
       <div
@@ -55,7 +63,10 @@ const BottomBar = ({
                   </g>
                 </svg>
               </button>
-              <button className="ed-cart-opener-btn group">
+              <button
+                className="ed-cart-opener-btn group relative"
+                onClick={() => setIsCartOpen(true)}
+              >
                 <svg
                   width="17"
                   height="17"
@@ -78,6 +89,11 @@ const BottomBar = ({
                     />
                   </g>
                 </svg>
+                {items.length > 0 && (
+                  <span className="absolute -top-2 -right-2 bg-edpurple text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">
+                    {items.length}
+                  </span>
+                )}
               </button>
 
               {!isMobile && (
@@ -122,8 +138,15 @@ const BottomBar = ({
           </button>
         </form>
       </div>
+      <CartDrawer
+        items={items}
+        isOpen={isCartOpen}
+        setIsOpen={setIsCartOpen}
+      />
     </>
   );
 };
 
+
 export default BottomBar;
+

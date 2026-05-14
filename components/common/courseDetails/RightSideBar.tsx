@@ -1,8 +1,11 @@
+"use client";
 import SocialShare from "@/components/ui/SocialShare";
 import {
   sidebarConfig,
   SOCIAL_LINKS,
 } from "@/constants/courseDetails/CourseRightSideBar";
+import { useCart } from "@/hooks/useCart";
+import { mapCourseSidebarToCartItem } from "@/lib/mappers/CartMapper";
 import { getAssetPath } from "@/lib/assets";
 import { CourseSideBarProps } from "@/types/CourseDetails/CourseDetailSideBar";
 import Image from "next/image";
@@ -10,6 +13,7 @@ import Link from "next/link";
 
 // 1. Ensure you destructure the prop: { sidebarData }
 const RightSideBar = ({ sidebarData }: { sidebarData: CourseSideBarProps }) => {
+  const { addToCart } = useCart();
   return (
     <div className="right h-full sticky top-[120px] max-w-full w-[370px] lg:w-[300px] shrink-0 space-y-[30px]">
       <div className="border border-[#e5e5e5] rounded-[10px] px-[30px] lg:px-[20px] xxs:px-[15px] py-[35px] lg:py-[25px] xxs:py-[25px]">
@@ -56,20 +60,22 @@ const RightSideBar = ({ sidebarData }: { sidebarData: CourseSideBarProps }) => {
           })}
         </ul>
 
-        {/* ... rest of your code ... */}
         <div className="space-y-[12px]">
-          <button className="ed-btn !h-[56px] !rounded-[8px] w-full !bg-transparent border border-edpurple !text-edpurple hover:!bg-edpurple hover:!text-white">
+          <button
+            onClick={() => addToCart(mapCourseSidebarToCartItem(sidebarData))}
+            className="ed-btn !h-[56px] !rounded-[8px] w-full !bg-transparent border border-edpurple !text-edpurple hover:!bg-edpurple hover:!text-white"
+          >
             Add to cart
           </button>
-          <Link
-            href="#"
+          <button
+            onClick={() => addToCart(mapCourseSidebarToCartItem(sidebarData))}
             className="ed-btn gap-[10px] !h-[56px] !rounded-[8px] w-full"
           >
             Join this Course{" "}
             <span>
               <i className="fa-solid fa-arrow-right-long"></i>
             </span>
-          </Link>
+          </button>
         </div>
 
         <SocialShare
