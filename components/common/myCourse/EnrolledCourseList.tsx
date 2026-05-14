@@ -5,7 +5,6 @@ import CourseCard from "@/components/common/course/CourseCard";
 import Pagination from "@/components/ui/Pagination";
 import EmptyState from "@/components/common/myCourse/EmptyState";
 import { useMyCourses } from "@/hooks/useMyCourses";
-import { CourseCardProps } from "@/types/course/CourseCardProps";
 
 interface EnrolledCourseListProps {
   accessToken: string;
@@ -24,7 +23,9 @@ const EnrolledCourseList: React.FC<EnrolledCourseListProps> = ({
       </div>
     );
   }
-
+  if (courses.length === 0) {
+    return <EmptyState />;
+  }
   return (
     <>
       <div className="grid grid-cols-3 md:grid-cols-2 xxs:grid-cols-1 gap-[30px] lg:gap-[20px]">
