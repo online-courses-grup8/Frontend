@@ -1,6 +1,6 @@
 "use client";
 import { getEnrolledCourses } from "@/services/my-courses-service";
-import { EnrolledCourse } from "@/types/course/EnrolledCourse";
+import { EnrolledCourseProps } from "@/types/course/EnrolledCourse";
 import { useState, useEffect } from "react";
 
 /**
@@ -12,7 +12,7 @@ import { useState, useEffect } from "react";
  */
 
 export const useMyCourses = (accessToken: string, initialLimit: number = 6) => {
-  const [courses, setCourses] = useState<EnrolledCourse[]>([]);
+  const [courses, setCourses] = useState<EnrolledCourseProps[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -22,7 +22,11 @@ export const useMyCourses = (accessToken: string, initialLimit: number = 6) => {
       if (!accessToken) return;
       setLoading(true);
       try {
-        const res = await getEnrolledCourses(accessToken, currentPage, initialLimit);
+        const res = await getEnrolledCourses(
+          accessToken,
+          currentPage,
+          initialLimit,
+        );
         setCourses(res.results);
         setTotalPages(res.totalPages);
       } catch (error) {
@@ -34,6 +38,5 @@ export const useMyCourses = (accessToken: string, initialLimit: number = 6) => {
 
     loadData();
   }, [accessToken, currentPage, initialLimit]);
-
   return { courses, currentPage, totalPages, setCurrentPage, loading };
 };

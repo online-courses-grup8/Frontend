@@ -1,10 +1,10 @@
 import { mapToEnrolledCourse } from "@/lib/mappers/MyCourseMapper";
-import { EnrolledCourse } from "@/types/course/EnrolledCourse";
+import { EnrolledCourseProps } from "@/types/course/EnrolledCourse";
 import { PaginatedResponse } from "@/types/PaginationProps";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
-const EMPTY_ENROLLED_COURSES: PaginatedResponse<EnrolledCourse> = {
+const EMPTY_ENROLLED_COURSES: PaginatedResponse<EnrolledCourseProps> = {
   results: [],
   totalPages: 0,
   currentPage: 1,
@@ -27,7 +27,7 @@ export async function getEnrolledCourses(
   accessToken: string,
   page: number = 1,
   limit: number = 6,
-): Promise<PaginatedResponse<EnrolledCourse>> {
+): Promise<PaginatedResponse<EnrolledCourseProps>> {
   try {
     const res = await fetch(
       `${API_BASE_URL}/api/v1/enrollments/my-courses/?page=${page}&limit=${limit}`,
@@ -48,8 +48,6 @@ export async function getEnrolledCourses(
 
     const data = await res.json();
 
-    // The backend is expected to return { results: [...], totalPages, etc. }
-    // If it returns a plain array, we wrap it in a PaginatedResponse structure.
     if (Array.isArray(data)) {
       return {
         results: data.map(mapToEnrolledCourse),
