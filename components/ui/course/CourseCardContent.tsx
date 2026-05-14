@@ -20,7 +20,7 @@ const CourseCardContent = ({
           {level}
         </span>
         <span className="text-edpurple font-semibold text-xl">
-          {curreny + price.toFixed(2)}
+          {price !== undefined && curreny + price.toFixed(2)}
         </span>
       </div>
 
