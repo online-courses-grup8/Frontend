@@ -1,6 +1,6 @@
+import { extractErrorMessage } from "@/lib/error-utils";
 import { fetchJson, REVALIDATE } from "@/lib/fetchJson";
 import { mapApiToTicketProps } from "@/lib/mappers/TicketMapper";
-import { extractErrorMessage } from "@/lib/error-utils";
 import { PaginatedResponse } from "@/types/PaginationProps";
 import { TicketProps } from "@/types/event/Ticket";
 
@@ -16,7 +16,7 @@ const EMPTY_TICKETS: PaginatedResponse<TicketProps> = {
 export async function fetchMyTickets(
   page: number,
   limit: number,
-  accessToken: string
+  accessToken: string,
 ): Promise<PaginatedResponse<TicketProps>> {
   try {
     const data = await fetchJson<{
@@ -31,7 +31,7 @@ export async function fetchMyTickets(
         headers: {
           Authorization: `Bearer ${accessToken}`,
         },
-      }
+      },
     );
 
     return {
@@ -45,18 +45,21 @@ export async function fetchMyTickets(
 }
 
 export async function registerForEvent(
-  eventId: number,
-  accessToken: string
+  eventId?: number,
+  accessToken?: string,
 ): Promise<{ success: boolean; message: string }> {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/v1/events/tickets/register/`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        "Content-Type": "application/json",
+    const response = await fetch(
+      `${API_BASE_URL}/api/v1/events/tickets/register/`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ event_id: eventId }),
       },
-      body: JSON.stringify({ event_id: eventId }),
-    });
+    );
 
     const result = await response.json();
 
