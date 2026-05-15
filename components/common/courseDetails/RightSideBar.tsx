@@ -9,11 +9,17 @@ import { mapCourseSidebarToCartItem } from "@/lib/mappers/CartMapper";
 import { getAssetPath } from "@/lib/assets";
 import { CourseSideBarProps } from "@/types/CourseDetails/CourseDetailSideBar";
 import Image from "next/image";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 // 1. Ensure you destructure the prop: { sidebarData }
 const RightSideBar = ({ sidebarData }: { sidebarData: CourseSideBarProps }) => {
   const { addToCart } = useCart();
+  const router = useRouter();
+
+  const handleJoinCourse = async () => {
+    await addToCart(mapCourseSidebarToCartItem(sidebarData));
+    router.push("/checkout");
+  };
   return (
     <div className="right h-full sticky top-[120px] max-w-full w-[370px] lg:w-[300px] shrink-0 space-y-[30px]">
       <div className="border border-[#e5e5e5] rounded-[10px] px-[30px] lg:px-[20px] xxs:px-[15px] py-[35px] lg:py-[25px] xxs:py-[25px]">
@@ -68,7 +74,7 @@ const RightSideBar = ({ sidebarData }: { sidebarData: CourseSideBarProps }) => {
             Add to cart
           </button>
           <button
-            onClick={() => addToCart(mapCourseSidebarToCartItem(sidebarData))}
+            onClick={handleJoinCourse}
             className="ed-btn gap-[10px] !h-[56px] !rounded-[8px] w-full"
           >
             Join this Course{" "}

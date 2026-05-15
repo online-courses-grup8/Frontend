@@ -28,7 +28,9 @@ export default function Header() {
       <header className="absolute z-[99] top-0 left-0 right-0 xl:inset-x-0 xxl:inset-x-0 min-[1600px]:inset-x-[100px] bg-white rounded-none min-[1600px]:rounded-bl-[10px] min-[1600px]:rounded-br-[10px]">
         {" "}
         {/* ── Top bar ─────────────────────────────────────────────── */}
-        {pathname !== "/register" && pathname !== "/login" && <TopBar />}
+        {pathname !== "/register" &&
+          pathname !== "/login" &&
+          pathname !== "/checkout" && <TopBar />}
         {/* ── Bottom bar ──────────────────────────────────────────── */}
         <BottomBar
           isMobile={isMobile}
