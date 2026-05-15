@@ -44,7 +44,6 @@ export async function generateMetadata(
 const EventDetailPage = async ({ params }: PageProps) => {
   const { slug } = await params;
   const event = await getEventBySlug(slug);
-  console.log(event, "ASDDD");
   if (!event) {
     notFound();
   }

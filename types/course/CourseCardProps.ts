@@ -3,7 +3,7 @@ export interface CourseCardProps {
   imageName: string;
   duration: string;
   level: string;
-  price: number;
+  price?: number;
   title: string;
   students: number;
   lessons: number;
