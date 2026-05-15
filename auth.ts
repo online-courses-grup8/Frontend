@@ -77,15 +77,18 @@ async function refreshAccessToken(
   }
 
   const data = await res.json();
-  const newAccessToken: string = data.access ?? data.accessToken;
+  
+  // Backend often wraps responses in a { payload: { ... } } object
+  const root = data.payload ?? data;
+  const newAccessToken: string = root.access ?? root.accessToken;
 
   return {
     accessToken: newAccessToken,
     // Some backends rotate the refresh token on each refresh
-    refreshToken: data.refresh ?? data.refreshToken ?? refreshToken,
+    refreshToken: root.refresh ?? root.refreshToken ?? refreshToken,
     // Read expiry from the JWT payload — no backend field required
-    accessTokenExpiresAt: data.access_token_expiration
-      ? new Date(data.access_token_expiration).getTime()
+    accessTokenExpiresAt: root.access_token_expiration
+      ? new Date(root.access_token_expiration).getTime()
       : decodeJwtExpiry(newAccessToken),
   };
 }
