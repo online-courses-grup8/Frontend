@@ -1,5 +1,6 @@
 import { mapApiToCartItem } from "@/lib/mappers/CartMapper";
 import { CartItem } from "@/types/payment/CartItem";
+import { extractErrorMessage } from "@/lib/error-utils";
 import { toast } from "sonner";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -110,9 +111,9 @@ export const CartService = {
         const result = await response.json();
 
         if (!response.ok) {
-          // 2. Extract the specific error message from the payload
+          // 2. Extract the specific error message using utility
           const errorMessage =
-            result.errorMessage?.detail || "Failed to add item to cart";
+            extractErrorMessage(result) || "Failed to add item to cart";
 
           // 3. Show the specific backend message (e.g., "Course is already in your cart.")
           toast.error(errorMessage);

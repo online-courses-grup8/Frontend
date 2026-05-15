@@ -1,10 +1,11 @@
 "use server";
 
 import { signIn, signOut } from "@/auth";
-import { AuthError } from "next-auth";
+import mapRegisterData from "@/lib/mappers/RegisterMapper";
 import { validateLoginForm } from "@/lib/validations/login";
 import { validateRegisterForm } from "@/lib/validations/register";
-import mapRegisterData from "@/lib/mappers/RegisterMapper";
+import { AuthError } from "next-auth";
+import { extractErrorMessage, extractFieldErrors } from "@/lib/error-utils";
 
 export interface LoginActionState {
   errors?: Record<string, string>;
@@ -41,17 +42,18 @@ export async function loginAction(
 
     // 3. Handle Errors based on !res.ok
     if (!res.ok) {
-      // Field-level validation errors from the backend
-      if (data?.errorMessage && typeof data.error === "object") {
+      const fieldErrors = extractFieldErrors(data);
+      const generalMessage = extractErrorMessage(data);
+
+      if (fieldErrors) {
         return {
-          errors: data.error,
+          errors: fieldErrors,
           message: "Please fix the validation errors below.",
         };
       }
 
-      // General error message
       return {
-        message: data?.message ?? `Login failed (${res.status})`,
+        message: generalMessage ?? `Login failed (${res.status})`,
       };
     }
 
@@ -121,9 +123,9 @@ export async function registerAction(
   if (Object.keys(errors).length > 0) {
     return { errors, firstName };
   }
-
   // 2. Call backend
   try {
+
     const res = await fetch(`${API_BASE_URL}/api/v1/auth/register/`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -134,17 +136,19 @@ export async function registerAction(
     const data = await res.json().catch(() => null);
 
     if (!res.ok) {
-      // Field-level validation errors from the backend
-      if (data?.errorMessage && typeof data.error === "object") {
+      const fieldErrors = extractFieldErrors(data);
+      const generalMessage = extractErrorMessage(data);
+
+      if (fieldErrors) {
         return {
-          errors: data.error,
+          errors: fieldErrors,
           message: "Please fix the validation errors below.",
           firstName,
         };
       }
 
       return {
-        message: data?.message ?? `Registration failed (${res.status})`,
+        message: generalMessage ?? `Registration failed (${res.status})`,
         firstName,
       };
     }
