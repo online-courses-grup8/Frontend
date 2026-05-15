@@ -30,6 +30,7 @@ export const mapApiToEventDetail = (apiData: any): EventDetail => {
   };
 
   return {
+    id: apiData.id,
     title: apiData.title,
     slug: apiData.slug,
     description: apiData.description,
