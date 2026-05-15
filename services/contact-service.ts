@@ -28,7 +28,7 @@ export async function submitContactForm(data: ContactRequest): Promise<any> {
 
       throw new Error(
         errorData?.message ||
-          `[${response.status}] Failed to submit contact form: ${response.statusText}`,
+        `[${response.status}] Failed to submit contact form: ${response.statusText}`,
       );
     }
 
