@@ -1,12 +1,12 @@
+"use client";
+import { useTickets } from "@/hooks/useTickets";
 import Image from "next/image";
 import Link from "next/link";
-import { EventDetail } from "@/types/eventDetails/EventDetail";
 import {
-  CalendarIcon,
-  ClockIcon,
-  CheckIcon,
   ArrowRightIcon,
-  PhoneIcon,
+  CalendarIcon,
+  CheckIcon,
+  ClockIcon,
 } from "./EventDetailsIcons";
 
 import { EventDetailsContentProps } from "@/types/eventDetails/EventDetailsContent";
@@ -14,6 +14,7 @@ import { EventDetailsContentProps } from "@/types/eventDetails/EventDetailsConte
 export default function EventDetailsContent({
   event,
 }: EventDetailsContentProps) {
+  const { registerTicket, isRegistering } = useTickets();
   const requirements = event.requirements?.split("\n");
   console.log(event.requirementsList, "COntect");
   return (
@@ -104,12 +105,14 @@ export default function EventDetailsContent({
       </p>
       {/* Actions */}
       <div className="border-t border-slate-200 pt-6 flex items-center flex-wrap gap-5">
-        <Link
-          href="#"
-          className="inline-flex items-center gap-2.5 h-14 rounded-xl bg-edpurple  hover:bg-slate-800 transition-colors px-6 text-[17px] font-semibold text-white"
+        <button
+          onClick={() => registerTicket(event.id)}
+          disabled={isRegistering}
+          className="inline-flex items-center gap-2.5 h-14 rounded-xl bg-edpurple hover:bg-slate-800 transition-colors px-6 text-[17px] font-semibold text-white disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          Register Yourself <ArrowRightIcon />
-        </Link>
+          {isRegistering ? "Registering..." : "Register Yourself"}{" "}
+          <ArrowRightIcon />
+        </button>
 
         {event.phone && (
           <div className="flex items-center gap-3">
