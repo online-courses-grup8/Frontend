@@ -1,10 +1,9 @@
-import React from "react";
-import { getEventBySlug } from "@/services/event-detail.service";
 import EventDetailsContent from "@/components/common/event/EventDetailsContent";
-import Breadcrumb from "@/components/ui/Breadcrumb";
-import { notFound } from "next/navigation";
 import EventSideBar from "@/components/common/event/EventSideBar";
+import Breadcrumb from "@/components/ui/Breadcrumb";
+import { getEventBySlug } from "@/services/event-detail.service";
 import type { Metadata, ResolvingMetadata } from "next";
+import { notFound } from "next/navigation";
 
 interface PageProps {
   params: Promise<{
@@ -44,7 +43,6 @@ export async function generateMetadata(
 const EventDetailPage = async ({ params }: PageProps) => {
   const { slug } = await params;
   const event = await getEventBySlug(slug);
-  console.log(event, "ASDDD");
   if (!event) {
     notFound();
   }
