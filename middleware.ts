@@ -10,6 +10,7 @@ const PROTECTED_ROUTES = [
   "/dashboard",
   "/profile",
   "/my-courses",
+  "/checkout",
   "/my-tickets",
 ];
 
