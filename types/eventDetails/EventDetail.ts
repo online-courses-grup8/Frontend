@@ -1,5 +1,5 @@
 export interface EventDetail {
-  id: number;
+  id: number | null;
   title: string;
   slug: string;
   description: string;
