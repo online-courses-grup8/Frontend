@@ -1,13 +1,17 @@
 "use client";
-import Link from "next/link";
-import Image from "next/image";
-import { useEffect, useRef } from "react";
 import { NavItems } from "@/constants/header/TopBarData";
-import NavLink from "./NavLink";
 import { getAssetPath } from "@/lib/assets";
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useRef } from "react";
+import NavLink from "./NavLink";
+import { useSession } from "next-auth/react";
+import { logoutAction } from "@/app/actions/auth";
 
 export default function MobileSidebar({ isOpen, onClose }: MobileSidebarProps) {
   const sidebarRef = useRef<HTMLDivElement>(null);
+  const { data: session, status } = useSession();
+  const isLoggedIn = status === "authenticated" && !!session?.user;
 
   // Close on outside click
   useEffect(() => {
@@ -28,20 +32,18 @@ export default function MobileSidebar({ isOpen, onClose }: MobileSidebarProps) {
     <>
       {/* Overlay */}
       <div
-        className={`fixed inset-0 z-[100] bg-edblue/80 duration-[400ms] transition-opacity ${
-          isOpen
-            ? "opacity-100 pointer-events-auto"
-            : "opacity-0 pointer-events-none"
-        }`}
+        className={`fixed inset-0 z-[100] bg-edblue/80 duration-[400ms] transition-opacity ${isOpen
+          ? "opacity-100 pointer-events-auto"
+          : "opacity-0 pointer-events-none"
+          }`}
         aria-hidden="true"
       />
 
       {/* Sidebar panel */}
       <div
         ref={sidebarRef}
-        className={`ed-sidebar fixed top-0 right-0 z-[101] h-full md:w-50% sm:w-60% xxs:w-full bg-white shadow-xl transform transition-transform duration-300 ${
-          isOpen ? "translate-x-0" : "translate-x-full"
-        }`}
+        className={`ed-sidebar fixed top-0 right-0 z-[101] h-full md:w-50% sm:w-60% xxs:w-full bg-white shadow-xl transform transition-transform duration-300 ${isOpen ? "translate-x-0" : "translate-x-full"
+          }`}
       >
         {/* Close button */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
@@ -85,6 +87,36 @@ export default function MobileSidebar({ isOpen, onClose }: MobileSidebarProps) {
               Apply Now
             </Link>
           </div>
+          {/* Mobile Auth Actions */}
+          {!isLoggedIn ? (
+            <div className="px-5 pb-5 pt-10 flex flex-col gap-3">
+              <Link
+                href="/register"
+                className="ed-btn w-full  !bg-transparent border border-edblue !text-edblue hover:!bg-edblue hover:!text-white justify-center"
+                onClick={onClose}
+              >
+                Sign Up
+              </Link>
+              <Link
+                href="/login"
+                className="ed-btn w-full  justify-center"
+                onClick={onClose}
+              >
+                Sign in
+              </Link>
+            </div>
+          ) : (
+            <div className="p-5">
+              <form action={logoutAction} onSubmit={onClose}>
+                <button
+                  type="submit"
+                  className="ed-btn w-full  justify-center"
+                >
+                  Logout
+                </button>
+              </form>
+            </div>
+          )}
         </nav>
       </div>
     </>
