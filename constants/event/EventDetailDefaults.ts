@@ -1,6 +1,7 @@
 import { EventDetail } from "@/types/eventDetails/EventDetail";
 
 export const EMPTY_EVENT_DETAIL: EventDetail = {
+  id: null,
   title: "",
   slug: "",
   description: "",
