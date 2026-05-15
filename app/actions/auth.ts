@@ -23,40 +23,55 @@ export async function loginAction(
   const email = formData.get("email") as string;
   const password = formData.get("password") as string;
 
-  // 1. Client-style validation on the server (prevents unnecessary API calls)
+  // 1. Client-style validation on the server
   const errors = validateLoginForm({ email, password });
   if (Object.keys(errors).length > 0) {
     return { errors };
   }
 
-  // 2. Delegate to NextAuth — it calls `authorize` in auth.ts
+  // 2. Call backend directly (Similar to registerAction)
   try {
-    await signIn("credentials", {
-      email,
-      password,
-      // Redirect is handled by NextAuth's `callbackUrl` param or middleware.
-      // Setting `redirect: false` lets us return errors to the form instead.
-      redirect: false,
+    const res = await fetch(`${API_BASE_URL}/api/v1/auth/login/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
     });
 
-    return {};
-  } catch (err) {
-    if (err instanceof AuthError) {
-      switch (err.type) {
-        case "CredentialsSignin":
-          return { message: "Invalid email or password." };
-        case "CallbackRouteError":
-          // The error from `authorize` is nested here in beta
-          return {
-            message:
-              (err.cause as any)?.err?.message ??
-              "Login failed. Please try again.",
-          };
-        default:
-          return { message: "Something went wrong. Please try again." };
+    const data = await res.json().catch(() => null);
+
+    // 3. Handle Errors based on !res.ok
+    if (!res.ok) {
+      // Field-level validation errors from the backend
+      if (data?.errorMessage && typeof data.error === "object") {
+        return {
+          errors: data.error,
+          message: "Please fix the validation errors below.",
+        };
       }
+
+      // General error message
+      return {
+        message: data?.message ?? `Login failed (${res.status})`,
+      };
     }
-    throw err; // unexpected — let the error boundary handle it
+
+    // 4. Success — Delegate to NextAuth for session creation
+    // We pass the successful data (tokens) to NextAuth via the credentials provider
+    try {
+      await signIn("credentials", {
+        preAuthData: JSON.stringify(data), // Pass the response to authorize()
+        redirect: false,
+      });
+      return {};
+    } catch (err) {
+      if (err instanceof AuthError) {
+        return { message: "Session creation failed. Please try again." };
+      }
+      throw err;
+    }
+  } catch (err) {
+    console.error("[loginAction] Unexpected error:", err);
+    return { message: "Something went wrong. Please try again." };
   }
 }
 
@@ -117,11 +132,10 @@ export async function registerAction(
       ),
     });
     const data = await res.json().catch(() => null);
-    console.log(data, "AUUUTHTH:TSSS");
 
     if (!res.ok) {
       // Field-level validation errors from the backend
-      if (data?.error && typeof data.error === "object") {
+      if (data?.errorMessage && typeof data.error === "object") {
         return {
           errors: data.error,
           message: "Please fix the validation errors below.",
@@ -136,7 +150,8 @@ export async function registerAction(
     }
 
     // Success — Handle auto-login if tokens are present in the response
-    const accessToken = data?.payload?.access ?? data?.access ?? data?.accessToken;
+    const accessToken =
+      data?.payload?.access ?? data?.access ?? data?.accessToken;
     if (accessToken) {
       try {
         await signIn("credentials", {
