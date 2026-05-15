@@ -1,12 +1,17 @@
 import { auth } from "@/auth";
-import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
 
 /**
  * Routes that require the user to be authenticated.
  * Unauthenticated visitors are redirected to /login.
  */
-const PROTECTED_ROUTES = ["/dashboard", "/profile", "/my-courses"];
+const PROTECTED_ROUTES = [
+  "/dashboard",
+  "/profile",
+  "/my-courses",
+  "/my-tickets",
+];
 
 /**
  * Routes that authenticated users should NOT see
