@@ -1,4 +1,5 @@
 export interface EventDetail {
+  id: number;
   title: string;
   slug: string;
   description: string;

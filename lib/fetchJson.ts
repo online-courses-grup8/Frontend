@@ -13,12 +13,17 @@ export const REVALIDATE = {
  *
  * @param url        - The full URL to fetch.
  * @param revalidate - Cache TTL in seconds (default: REVALIDATE.LONG = 3600).
+ * @param init       - Optional fetch options (headers, method, etc.).
  */
 export async function fetchJson<T>(
   url: string,
   revalidate: number = REVALIDATE.LONG,
+  init?: RequestInit,
 ): Promise<T> {
-  const response = await fetch(url, { next: { revalidate } });
+  const response = await fetch(url, {
+    ...init,
+    next: { revalidate, ...init?.next },
+  });
 
   if (!response.ok) {
     throw new Error(
