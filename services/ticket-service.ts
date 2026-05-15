@@ -1,3 +1,4 @@
+import { extractErrorMessage } from "@/lib/error-utils";
 import { fetchJson, REVALIDATE } from "@/lib/fetchJson";
 import { mapApiToTicketProps } from "@/lib/mappers/TicketMapper";
 import { PaginatedResponse } from "@/types/PaginationProps";
@@ -65,8 +66,7 @@ export async function registerForEvent(
     if (!response.ok) {
       return {
         success: false,
-        message:
-          result.errorMessage?.detail || result.detail || "Registration failed",
+        message: extractErrorMessage(result) || "Registration failed",
       };
     }
 
