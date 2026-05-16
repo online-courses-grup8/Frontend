@@ -1,5 +1,4 @@
 "use client";
-import { adaptRawDataResponse } from "@/lib/AdaptRawDataResponse";
 import { fetchMyTickets, registerForEvent } from "@/services/ticket-service";
 import { TicketProps } from "@/types/event/Ticket";
 import { useSession } from "next-auth/react";
@@ -8,6 +7,7 @@ import { toast } from "sonner";
 
 /**
  * A custom hook for fetching and paginating user tickets.
+ *
  *
  * @param {number} initialLimit - Items per page.
  * @returns {Object} Ticket state and pagination controls.
@@ -32,11 +32,10 @@ export const useTickets = (initialLimit: number = 6) => {
           initialLimit,
           accessToken,
         );
-        // adaptRawDataResponse handles count to totalPages conversion if needed
-        const adapted = adaptRawDataResponse(res, currentPage);
 
+        console.log("[useTickets] Fetched tickets:", res);
         setTickets(res.results);
-        setTotalPages(res.totalPages || adapted.totalPages);
+        setTotalPages(res.totalPages);
       } catch (error) {
         console.error("[useTickets]", error);
       } finally {

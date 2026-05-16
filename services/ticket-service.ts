@@ -1,5 +1,5 @@
 import { fetchJson, REVALIDATE } from "@/lib/fetchJson";
-import { mapApiToTicketProps } from "@/lib/mappers/TicketMapper";
+import { adaptRawResponse } from "@/lib/mappers/TicketMapper";
 import { PaginatedResponse } from "@/types/PaginationProps";
 import { TicketProps } from "@/types/event/Ticket";
 
@@ -18,14 +18,7 @@ export async function fetchMyTickets(
   accessToken: string,
 ): Promise<PaginatedResponse<TicketProps>> {
   try {
-    const data = await fetchJson<{
-      status: number;
-      payload: any[];
-      errorMessage: any;
-      totalPages?: number;
-      currentPage?: number;
-      totalItems?: number;
-    }>(
+    const data = await fetchJson<any>(
       `${API_BASE_URL}/api/v1/profile/my-events/?page=${page}&limit=${limit}`,
       REVALIDATE.SHORT,
       {
@@ -35,14 +28,7 @@ export async function fetchMyTickets(
       },
     );
 
-    const results = (data.payload ?? []).map((item) => mapApiToTicketProps(item));
-
-    return {
-      results,
-      totalPages: data.totalPages ?? 1,
-      currentPage: data.currentPage ?? page,
-      totalItems: data.totalItems ?? results.length,
-    };
+    return adaptRawResponse(data, limit, page);
   } catch (error) {
     console.error("[fetchMyTickets]", error);
     return { ...EMPTY_TICKETS, currentPage: page };
