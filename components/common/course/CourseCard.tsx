@@ -1,39 +1,69 @@
+"use client";
+
 import { CourseCardProps } from "@/types/course/CourseCardProps";
-import React from "react";
+import React, { useState } from "react";
 import CourseCardImage from "../../ui/course/CourseCardImage";
 import CourseCardContent from "../../ui/course/CourseCardContent";
 import CourseCardFooter from "../../ui/course/CourseCardFooter";
 import { EnrolledCourseProps } from "@/types/course/EnrolledCourse";
+import { useSession } from "next-auth/react";
+import CurriculumModal from "./CurriculumModal";
+
 type CourseProps = CourseCardProps | EnrolledCourseProps;
+
 const CourseCard: React.FC<CourseProps> = (props) => {
+  const { status } = useSession();
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const isLoggedIn = status === "authenticated";
+
   const hasPrice = "price" in props;
   const hasProgress = "progress" in props;
 
+  const handleCardClick = (e: React.MouseEvent) => {
+    if (isLoggedIn) {
+      e.preventDefault();
+      setIsModalOpen(true);
+    }
+  };
+
   return (
-    <div className="ed-2-single-course mix personal-skill border border-[#e5e5e5] rounded-[10px] p-[20px] group">
-      {/* 1. Top Section: Image & Badge */}
-      <CourseCardImage imageName={props.imageName} duration={props.duration} />
+    <>
+      <div 
+        className={`ed-2-single-course mix personal-skill border border-[#e5e5e5] rounded-[10px] p-[20px] group transition-all duration-300 ${isLoggedIn ? "cursor-pointer hover:border-edpurple hover:shadow-lg" : ""}`}
+        onClick={handleCardClick}
+      >
+        {/* 1. Top Section: Image & Badge */}
+        <CourseCardImage imageName={props.imageName} duration={props.duration} />
 
-      {/* 2. Middle Section: Title, Price, & Stats */}
-      <CourseCardContent
-        slug={props.slug}
-        level={props.level}
-        price={hasPrice ? props.price : undefined}
+        {/* 2. Middle Section: Title, Price, & Stats */}
+        <CourseCardContent
+          slug={props.slug}
+          level={props.level}
+          price={hasPrice ? props.price : undefined}
+          title={props.title}
+          students={props.students}
+          lessons={props.lessons}
+          curreny={hasPrice ? props.currency : undefined}
+          isLoggedIn={isLoggedIn}
+        />
+
+        {/* 3. Bottom Section: Author & Rating */}
+        <CourseCardFooter
+          authorName={props.authorName}
+          authorImageName={props.authorImageName}
+          authorSlug={props.authorSlug}
+          rating={props.rating}
+          progress={hasProgress ? props.progress : undefined}
+        />
+      </div>
+
+      <CurriculumModal 
+        isOpen={isModalOpen} 
+        onClose={() => setIsModalOpen(false)} 
         title={props.title}
-        students={props.students}
-        lessons={props.lessons}
-        curreny={hasPrice ? props.currency : undefined}
+        slug={props.slug}
       />
-
-      {/* 3. Bottom Section: Author & Rating */}
-      <CourseCardFooter
-        authorName={props.authorName}
-        authorImageName={props.authorImageName}
-        authorSlug={props.authorSlug}
-        rating={props.rating}
-        progress={hasProgress ? props.progress : undefined}
-      />
-    </div>
+    </>
   );
 };
 

@@ -10,6 +10,7 @@ const CourseCardContent = ({
   students,
   lessons,
   curreny,
+  isLoggedIn,
 }: CourseCardContentProps) => {
   const userGroupSvg = getAssetPath("icon", "user-group.svg");
   const lessonSvg = getAssetPath("icon", "lesson.svg");
@@ -25,12 +26,18 @@ const CourseCardContent = ({
       </div>
 
       <h5 className="font-semibold text-xl text-edblue mb-6">
-        <Link
-          className="hover:text-edpurple transition-colors"
-          href={`/courses/${slug}`}
-        >
-          {title}
-        </Link>
+        {isLoggedIn ? (
+          <span className="group-hover:text-edpurple transition-colors cursor-pointer">
+            {title}
+          </span>
+        ) : (
+          <Link
+            className="hover:text-edpurple transition-colors"
+            href={`/courses/${slug}`}
+          >
+            {title}
+          </Link>
+        )}
       </h5>
 
       <div className="flex flex-wrap items-center gap-x-8 gap-y-2 mb-6">
