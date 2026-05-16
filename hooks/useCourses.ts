@@ -10,7 +10,7 @@ import { useEffect, useState } from "react";
  * @returns {Object} An object containing the course list, pagination state, and loading status.
  */
 
-export const useCourses = (initialLimit: number = 6) => {
+export const useCourses = (initialLimit: number = 6, categorySlug?: string) => {
   const [courses, setCourses] = useState<CourseCardProps[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -20,8 +20,8 @@ export const useCourses = (initialLimit: number = 6) => {
     const loadData = async () => {
       setLoading(true);
       try {
-        const res = await fetchCourses(currentPage, initialLimit);
-        console.log("[useCourses] Fetched courses:", res);
+        const res = await fetchCourses(currentPage, initialLimit, categorySlug);
+        console.log("[useCourses] Fetched courses:", res, "for category:", categorySlug);
         setCourses(res.results);
         setTotalPages(res.totalPages);
       } catch (error) {
@@ -32,7 +32,7 @@ export const useCourses = (initialLimit: number = 6) => {
     };
 
     loadData();
-  }, [currentPage, initialLimit]);
+  }, [currentPage, initialLimit, categorySlug]);
 
   return { courses, currentPage, totalPages, setCurrentPage, loading };
 };

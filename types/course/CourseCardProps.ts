@@ -12,4 +12,6 @@ export interface CourseCardProps {
   authorSlug: string;
   rating: number;
   currency: string;
+  categorySlug?: string;
+  categoryName?: string;
 }
