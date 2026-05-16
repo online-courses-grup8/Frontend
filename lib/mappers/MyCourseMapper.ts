@@ -18,6 +18,7 @@ export function mapToEnrolledCourse(raw: any): EnrolledCourseProps {
 
     authorName: raw.instructor?.name ?? raw.authorName ?? "",
     authorImageName: raw.instructor?.photo ?? raw.authorImageName ?? "",
+    authorSlug: raw.instructor?.slug ?? "",
 
     rating: raw.rating,
   };

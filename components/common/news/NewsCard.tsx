@@ -1,6 +1,5 @@
-import React from "react";
-
 import { NewsCardProps } from "@/types/news/NewsCardProps";
+
 const NewsCard = ({
   image,
   date,
@@ -11,9 +10,10 @@ const NewsCard = ({
   link = "#",
 }: NewsCardProps) => {
   return (
-    <div className="max-w-[450px] group">
+    /* 1. Parent needs h-full and flex-col to pass height down */
+    <div className="flex flex-col h-full group">
       {/* Main Image Container */}
-      <div className="rounded-[8px] overflow-hidden">
+      <div className="rounded-[8px] overflow-hidden flex-shrink-0">
         <img
           src={image}
           alt={title}
@@ -21,22 +21,25 @@ const NewsCard = ({
         />
       </div>
 
-      {/* Content Card */}
-      <div className="bg-white mx-[20px] lg:mx-[15px] shadow-[0_4px_25px_rgba(0,0,0,0.06)] p-[25px] lg:p-[20px] rounded-[8px] -mt-[67px] relative z-10">
+      {/* 2. Content Card - Added flex-grow and flex-col here */}
+      <div className="bg-white mx-[20px] lg:mx-[15px] shadow-[0_4px_25px_rgba(0,0,0,0.06)] p-[25px] lg:p-[20px] rounded-[8px] -mt-[67px] relative z-10 flex flex-col flex-grow">
         <span className="inline-block mb-[10px] font-medium text-slate-500 uppercase tracking-wide text-sm">
           {date}
         </span>
 
-        <h5>
-          <a
-            href={link}
-            className="font-semibold text-[24px] lg:text-[22px] sm:text-[20px] leading-[142%] hover:text-purple-600 transition-colors block"
-          >
-            {title}
-          </a>
-        </h5>
+        {/* 3. Title - Added line-clamp and flex-grow wrapper */}
+        <div className="flex-grow">
+          <h5>
+            <a
+              href={link}
+              className="font-semibold text-[24px] lg:text-[22px] sm:text-[20px] leading-[142%] hover:text-purple-600 transition-colors block line-clamp-2"
+            >
+              {title}
+            </a>
+          </h5>
+        </div>
 
-        {/* Footer / Author Section */}
+        {/* Footer / Author Section - This will now always sit at the bottom */}
         <div className="flex justify-between items-center border-t border-gray-200 pt-[30px] md:pt-[20px] mt-[33px] md:mt-[23px]">
           <div className="flex items-center gap-[10px]">
             <img

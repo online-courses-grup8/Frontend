@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useCallback } from "react";
-import MobileSidebar from "@/components/ui/header/MobileSideBar";
 import BottomBar from "@/components/ui/header/BottomBar";
+import MobileSidebar from "@/components/ui/header/MobileSideBar";
 import TopBar from "@/components/ui/header/TopBar";
-import { usePathname } from "next/navigation";
 import { useIsMobile } from "@/hooks/useMediaQuery";
 import { useIsSticky } from "@/hooks/UseScrollPosition";
+import { usePathname } from "next/navigation";
+import { useCallback, useState } from "react";
 
 export default function Header() {
   const isSticky = useIsSticky(100);
@@ -30,7 +30,8 @@ export default function Header() {
         {/* ── Top bar ─────────────────────────────────────────────── */}
         {pathname !== "/register" &&
           pathname !== "/login" &&
-          pathname !== "/checkout" && <TopBar />}
+          pathname !== "/checkout" &&
+          pathname !== "/profile" && <TopBar />}
         {/* ── Bottom bar ──────────────────────────────────────────── */}
         <BottomBar
           isMobile={isMobile}

@@ -29,6 +29,7 @@ const CourseCard: React.FC<CourseProps> = (props) => {
       <CourseCardFooter
         authorName={props.authorName}
         authorImageName={props.authorImageName}
+        authorSlug={props.authorSlug}
         rating={props.rating}
         progress={hasProgress ? props.progress : undefined}
       />
