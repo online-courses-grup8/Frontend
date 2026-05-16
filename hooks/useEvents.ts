@@ -1,5 +1,4 @@
 "use client";
-import { adaptRawDataResponse } from "@/lib/AdaptRawDataResponse";
 import { fetchEvents } from "@/services/event-service";
 import { EventCardProps } from "@/types/event/EventCard";
 import { useState, useEffect } from "react";
@@ -21,14 +20,9 @@ export const useEvents = (initialLimit: number = 6) => {
       setLoading(true);
       try {
         const res = await fetchEvents(currentPage, initialLimit);
-        // Using adaptRawDataResponse for consistency with other hooks
-        const data = adaptRawDataResponse(res, currentPage);
-        
-        // Note: fetchEvents already maps the results, but adaptRawDataResponse 
-        // might be expecting raw results if it re-calculates things.
-        // However, in useCourses it seems to work fine.
+        console.log("[useEvents] Fetched events:", res);
         setEvents(res.results);
-        setTotalPages(res.totalPages || data.totalPages);
+        setTotalPages(res.totalPages);
       } catch (error) {
         console.error("[useEvents]", error);
       } finally {

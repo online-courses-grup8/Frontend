@@ -1,4 +1,7 @@
 import { CourseCardProps } from "@/types/course/CourseCardProps";
+import { PaginatedResponse } from "@/types/PaginationProps";
+import { adaptPaginatedResponse } from "./BaseMapper";
+
 
 /**
  * Maps and transforms raw Course API data into the CourseCardProps interface format.
@@ -13,8 +16,6 @@ export const mapApiToCourseProps = (apiData: any): CourseCardProps => {
     title: apiData.title,
     // Mapping thumbnail to imageName
     imageName: apiData.thumbnail,
-
-
 
     // Formatting duration: 800 (assumed minutes) -> "13h 20m"
     // If you prefer just the number as a string: duration: String(apiData.duration)
@@ -40,4 +41,20 @@ export const mapApiToCourseProps = (apiData: any): CourseCardProps => {
     // Setting a default currency since it's missing in API
     currency: "$",
   };
+};
+
+/**
+ * Adapts the standardized raw API response containing a payload with paginated courses.
+ *
+ * @param {any} rawResponse - The full response object from the backend.
+ * @param {number} limit - The items per page used in the request (default 6).
+ * @param {number} page - Optional current page number.
+ * @returns {PaginatedResponse<CourseCardProps>}
+ */
+export const adaptRawResponse = (
+  rawResponse: any,
+  limit: number = 6,
+  page?: number
+): PaginatedResponse<CourseCardProps> => {
+  return adaptPaginatedResponse(rawResponse, mapApiToCourseProps, limit, page);
 };

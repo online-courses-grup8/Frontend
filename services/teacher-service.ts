@@ -1,5 +1,5 @@
 import { fetchJson } from "@/lib/fetchJson";
-import { mapApiToTeacherProps } from "@/lib/mappers/TeacherMapper";
+import { adaptRawResponse, mapApiToTeacherProps } from "@/lib/mappers/TeacherMapper";
 import { TeacherCardProps } from "@/types/teacher/TeacherCardProps";
 import { PaginatedResponse } from "@/types/PaginationProps";
 
@@ -24,16 +24,10 @@ export async function fetchTeachers(
   limit: number,
 ): Promise<PaginatedResponse<TeacherCardProps>> {
   try {
-    const data = await fetchJson<{
-      results: any[];
-      totalPages: number;
-      currentPage: number;
-      totalItems: number;
-    }>(`${API_BASE_URL}/api/v1/instructors/?page=${page}&limit=${limit}`);
-    return {
-      ...data,
-      results: data.results.map((item) => mapApiToTeacherProps(item)),
-    };
+    const data = await fetchJson<any>(
+      `${API_BASE_URL}/api/v1/instructors/?page=${page}&limit=${limit}`
+    );
+    return adaptRawResponse(data, limit, page);
   } catch (error) {
     console.error("[fetchTeachers]", error);
     return { ...EMPTY_TEACHERS, currentPage: page };
@@ -42,14 +36,14 @@ export async function fetchTeachers(
 
 export async function fetchAllTeachers(): Promise<TeacherCardProps[]> {
   try {
-    const data = await fetchJson<{
-      results: any[];
-    }>(`${API_BASE_URL}/api/v1/instructors/`);
-    // Return the mapped array directly
-    return data.results.map((item) => mapApiToTeacherProps(item));
+    const data = await fetchJson<any>(`${API_BASE_URL}/api/v1/instructors/`);
+    
+    // Support both standardized payload and direct results
+    const resultsData = data.payload?.results || data.results || [];
+    
+    return resultsData.map((item: any) => mapApiToTeacherProps(item));
   } catch (error) {
-    console.error("[fetchTeachers]", error);
-    // Return an empty array on failure
+    console.error("[fetchAllTeachers]", error);
     return [];
   }
 }
