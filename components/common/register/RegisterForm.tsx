@@ -26,6 +26,20 @@ export default function RegisterForm() {
   // Mirror password value just for the strength meter (read-only, no onChange needed for submission)
   const [pwValue, setPwValue] = useState("");
   const [confirmValue, setConfirmValue] = useState("");
+  const [phoneValue, setPhoneValue] = useState("");
+
+  const formatPhoneNumber = (val: string) => {
+    const digits = val.replace(/\D/g, "");
+    const limited = digits.slice(0, 11);
+    if (limited.length <= 4) return limited;
+    if (limited.length <= 7)
+      return `${limited.slice(0, 4)} ${limited.slice(4)}`;
+    return `${limited.slice(0, 4)} ${limited.slice(4, 7)} ${limited.slice(7)}`;
+  };
+
+  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setPhoneValue(formatPhoneNumber(e.target.value));
+  };
 
   const strength = getStrength(pwValue);
   const meta = strengthMeta[strength];
@@ -138,6 +152,20 @@ export default function RegisterForm() {
           icon={<i className="fa-solid fa-envelope text-xs"></i>}
           autoComplete="email"
           error={!!state.errors?.email}
+        />
+      </Field>
+
+      {/* Phone Number */}
+      <Field label="Phone number" error={state.errors?.phoneNumber}>
+        <TextInput
+          id="phoneNumber"
+          name="phoneNumber"
+          type="tel"
+          placeholder="0555 555 5555"
+          icon={<i className="fa-solid fa-phone text-xs"></i>}
+          value={phoneValue}
+          onChange={handlePhoneChange}
+          error={!!state.errors?.phoneNumber}
         />
       </Field>
 
