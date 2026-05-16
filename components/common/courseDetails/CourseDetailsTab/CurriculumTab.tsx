@@ -1,12 +1,9 @@
 "use client";
 
+import { CurriculumTabProps } from "@/types/CourseDetails/CurriculumTab";
 import LessonRow from "../LessonRow";
-import {
-  CurriculumData,
-  CurriculumTabProps,
-} from "@/types/CourseDetails/CurriculumTab";
 
-const CurriculumTab = ({ data, activeTab }: CurriculumTabProps) => {
+const CurriculumTab = ({ data, activeTab, courseSlug, onRefresh }: CurriculumTabProps) => {
   return (
     <div
       id="curriculum"
@@ -31,7 +28,12 @@ const CurriculumTab = ({ data, activeTab }: CurriculumTabProps) => {
           </h5>
           <div className="space-y-[12px]">
             {section.lessons.map((lesson) => (
-              <LessonRow key={lesson.id} {...lesson} />
+              <LessonRow 
+                key={lesson.id} 
+                {...lesson} 
+                courseSlug={courseSlug} 
+                onRefresh={onRefresh}
+              />
             ))}
           </div>
         </div>

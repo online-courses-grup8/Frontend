@@ -1,10 +1,10 @@
 "use client";
 
-import React from "react";
 import CourseCard from "@/components/common/course/CourseCard";
-import Pagination from "@/components/ui/Pagination";
 import EmptyState from "@/components/common/myCourse/EmptyState";
+import Pagination from "@/components/ui/Pagination";
 import { useMyCourses } from "@/hooks/useMyCourses";
+import React from "react";
 
 interface EnrolledCourseListProps {
   accessToken: string;

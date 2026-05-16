@@ -17,26 +17,36 @@ export const useMyCourses = (accessToken: string, initialLimit: number = 6) => {
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const loadData = async () => {
-      if (!accessToken) return;
-      setLoading(true);
-      try {
-        const res = await getEnrolledCourses(
-          accessToken,
-          currentPage,
-          initialLimit,
-        );
-        setCourses(res.results);
-        setTotalPages(res.totalPages);
-      } catch (error) {
-        console.error("[useMyCourses]", error);
-      } finally {
-        setLoading(false);
-      }
-    };
+  const loadData = async () => {
+    if (!accessToken) return;
+    setLoading(true);
+    try {
+      const res = await getEnrolledCourses(
+        accessToken,
+        currentPage,
+        initialLimit,
+      );
+      setCourses(res.results);
+      setTotalPages(res.totalPages);
+    } catch (error) {
+      console.error("[useMyCourses]", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  useEffect(() => {
     loadData();
   }, [accessToken, currentPage, initialLimit]);
-  return { courses, currentPage, totalPages, setCurrentPage, loading };
+
+  useEffect(() => {
+    const handleRefresh = () => {
+      console.log("[useMyCourses] Refresh event received, reloading data...");
+      loadData();
+    };
+    window.addEventListener("refresh-courses", handleRefresh);
+    return () => window.removeEventListener("refresh-courses", handleRefresh);
+  }, [accessToken, currentPage, initialLimit]);
+
+  return { courses, currentPage, totalPages, setCurrentPage, loading, refresh: loadData };
 };
