@@ -1,5 +1,5 @@
 import { fetchJson, REVALIDATE } from "@/lib/fetchJson";
-import { mapApiToNewsProps } from "@/lib/mappers/NewsMapper";
+import { adaptRawResponse } from "@/lib/mappers/NewsMapper";
 import { NewsCardProps } from "@/types/news/NewsCardProps";
 import { PaginatedResponse } from "@/types/PaginationProps";
 
@@ -24,20 +24,12 @@ export async function fetchNews(
   limit: number,
 ): Promise<PaginatedResponse<NewsCardProps>> {
   try {
-    const data = await fetchJson<{
-      results: any[];
-      totalPages: number;
-      currentPage: number;
-      totalItems: number;
-    }>(
+    const data = await fetchJson<any>(
       `${API_BASE_URL}/api/v1/blog/?page=${page}&limit=${limit}`,
       REVALIDATE.SHORT,
     );
 
-    return {
-      ...data,
-      results: data.results.map((item) => mapApiToNewsProps(item)),
-    };
+    return adaptRawResponse(data, limit, page);
   } catch (error) {
     console.error("[fetchNews]", error);
     return { ...EMPTY_NEWS, currentPage: page };

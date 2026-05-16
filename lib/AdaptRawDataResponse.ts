@@ -11,7 +11,7 @@ export const adaptRawDataResponse = (apiData: any, page = 1) => {
 
   return {
     results: apiData.results || [],
-    totalPages: Math.ceil(apiData.count / limit),
+    totalPages: Math.ceil(apiData.results.length / limit),
     currentPage: page,
     totalItems: apiData.count,
   };

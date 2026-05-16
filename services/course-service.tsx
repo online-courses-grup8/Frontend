@@ -1,5 +1,5 @@
 import { fetchJson, REVALIDATE } from "@/lib/fetchJson";
-import { mapApiToCourseProps } from "@/lib/mappers/CourseMapper";
+import { adaptRawResponse } from "@/lib/mappers/CourseMapper";
 import { CourseCardProps } from "@/types/course/CourseCardProps";
 import { PaginatedResponse } from "@/types/PaginationProps";
 
@@ -27,16 +27,11 @@ export async function fetchCourses(
   limit: number,
 ): Promise<PaginatedResponse<CourseCardProps>> {
   try {
-    const data = await fetchJson<{
-      results: any[];
-      totalPages: number;
-      currentPage: number;
-      totalItems: number;
-    }>(`${API_BASE_URL}/api/v1/courses/?page=${page}&limit=${limit}`);
-    return {
-      ...data,
-      results: data.results.map((item) => mapApiToCourseProps(item)),
-    };
+    const data = await fetchJson<any>(
+      `${API_BASE_URL}/api/v1/courses/?page=${page}&limit=${limit}`
+    );
+    console.log(data);
+    return adaptRawResponse(data, limit, page);
   } catch (error) {
     console.error("[fetchCourses]", error);
     return { ...EMPTY_COURSES, currentPage: page };
