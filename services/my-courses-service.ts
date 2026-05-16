@@ -90,3 +90,41 @@ export async function getCourseCurriculum(
     return null;
   }
 }
+
+/**
+ * Marks a lesson as completed for the user.
+ * 
+ * @param accessToken - The JWT access token.
+ * @param slug - The course slug.
+ * @param lessonId - The ID of the lesson.
+ * @returns A response message.
+ */
+export async function completeLesson(
+  accessToken: string,
+  slug: string,
+  lessonId: number
+): Promise<{ message: string } | null> {
+  try {
+    const res = await fetch(
+      `${API_BASE_URL}/api/v1/profile/my-courses/${slug}/lessons/${lessonId}/complete/`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({}),
+      }
+    );
+
+    if (!res.ok) {
+      console.error(`[completeLesson] HTTP ${res.status}`);
+      return null;
+    }
+
+    return await res.json();
+  } catch (err) {
+    console.error("[completeLesson]", err);
+    return null;
+  }
+}

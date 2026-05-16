@@ -25,5 +25,7 @@ export interface CurriculumData {
 export interface CurriculumTabProps {
   data: CurriculumData;
   activeTab: string;
+  courseSlug?: string;
+  onRefresh?: () => Promise<void>;
 }
 
