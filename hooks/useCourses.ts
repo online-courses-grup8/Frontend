@@ -1,8 +1,7 @@
 "use client";
-import { adaptRawDataResponse } from "@/lib/AdaptRawDataResponse";
 import { fetchCourses } from "@/services/course-service";
 import { CourseCardProps } from "@/types/course/CourseCardProps";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 
 /**
  * A custom hook for fetching and paginating courses.
@@ -22,9 +21,9 @@ export const useCourses = (initialLimit: number = 6) => {
       setLoading(true);
       try {
         const res = await fetchCourses(currentPage, initialLimit);
-        const data = adaptRawDataResponse(res);
-        setCourses(data.results);
-        setTotalPages(data.totalPages);
+        console.log("[useCourses] Fetched courses:", res);
+        setCourses(res.results);
+        setTotalPages(res.totalPages);
       } catch (error) {
         console.error(error);
       } finally {

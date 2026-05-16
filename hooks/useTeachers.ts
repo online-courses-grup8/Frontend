@@ -1,5 +1,4 @@
 "use client";
-import { adaptRawDataResponse } from "@/lib/AdaptRawDataResponse";
 import { fetchTeachers } from "@/services/teacher-service";
 import { TeacherCardProps } from "@/types/teacher/TeacherCardProps";
 import { useState, useEffect } from "react";
@@ -21,10 +20,9 @@ export const useTeachers = (initialLimit: number = 6) => {
       setLoading(true);
       try {
         const res = await fetchTeachers(currentPage, initialLimit);
-        // Using the same adaptation logic as courses if available
-        const data = adaptRawDataResponse(res, currentPage);
-        setTeachers(res.results); // Use results from fetchTeachers because they are already mapped
-        setTotalPages(res.totalPages || data.totalPages);
+        console.log("[useTeachers] Fetched teachers:", res);
+        setTeachers(res.results);
+        setTotalPages(res.totalPages);
       } catch (error) {
         console.error(error);
       } finally {

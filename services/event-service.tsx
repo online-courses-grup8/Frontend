@@ -1,5 +1,5 @@
 import { fetchJson, REVALIDATE } from "@/lib/fetchJson";
-import { mapApiToEventProps } from "@/lib/mappers/EventMapper";
+import { adaptRawResponse } from "@/lib/mappers/EventMapper";
 import { EventCardProps } from "@/types/event/EventCard";
 import { PaginatedResponse } from "@/types/PaginationProps";
 
@@ -24,17 +24,11 @@ export async function fetchEvents(
   limit: number,
 ): Promise<PaginatedResponse<EventCardProps>> {
   try {
-    const data = await fetchJson<{
-      results: any[];
-      totalPages: number;
-      currentPage: number;
-      totalItems: number;
-    }>(`${API_BASE_URL}/api/v1/events/?page=${page}&limit=${limit}`);
+    const data = await fetchJson<any>(
+      `${API_BASE_URL}/api/v1/events/?page=${page}&limit=${limit}`,
+    );
 
-    return {
-      ...data,
-      results: data.results.map((item) => mapApiToEventProps(item)),
-    };
+    return adaptRawResponse(data, limit, page);
   } catch (error) {
     console.error("[fetchEvents]", error);
     return { ...EMPTY_EVENTS, currentPage: page };
