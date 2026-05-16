@@ -8,7 +8,7 @@ import { useTickets } from "@/hooks/useTickets";
 
 const MyTicketPage = () => {
   const { tickets, currentPage, totalPages, setCurrentPage, loading } =
-    useTickets();
+    useTickets(3);
 
   return (
     <main className="bg-gradient-to-br from-neutral-100 via-[#5b3aee33] to-neutral-100">
