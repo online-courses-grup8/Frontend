@@ -14,7 +14,7 @@ const EnrolledCourseList: React.FC<EnrolledCourseListProps> = ({
   accessToken,
 }) => {
   const { courses, currentPage, totalPages, setCurrentPage, loading } =
-    useMyCourses(accessToken, 2);
+    useMyCourses(accessToken);
 
   if (loading) {
     return (
