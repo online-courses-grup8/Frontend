@@ -65,7 +65,7 @@ export async function fetchFaqs(
  */
 export async function fetchAllFaqs(): Promise<FaqProps[]> {
   try {
-    const data = await fetchJson<any>(`${API_BASE_URL}/api/v1/faqs`, REVALIDATE.LONG);
+    const data = await fetchJson<any>(`${API_BASE_URL}/api/v1/faqs/`, REVALIDATE.LONG);
     
     // Support both an array response and a wrapped response { results: [] }
     const faqs = Array.isArray(data) ? data : (data.results || []);
