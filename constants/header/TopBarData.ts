@@ -1,13 +1,9 @@
 export const NavItems: NavItem[] = [
-  {
-    label: "Home",
-    children: [
-      { label: "Home", href: "/" },
-    ],
-  },
+  { label: "Home", href: "/" },
   { label: "About us", href: "/about" },
   {
-    label: "Courses ", href: "/courses",
+    label: "Courses ",
+    href: "/courses",
   },
   {
     label: "Pages",
