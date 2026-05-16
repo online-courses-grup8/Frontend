@@ -1,10 +1,7 @@
 "use client";
 
+import { CurriculumTabProps } from "@/types/CourseDetails/CurriculumTab";
 import LessonRow from "../LessonRow";
-import {
-  CurriculumData,
-  CurriculumTabProps,
-} from "@/types/CourseDetails/CurriculumTab";
 
 const CurriculumTab = ({ data, activeTab }: CurriculumTabProps) => {
   return (
