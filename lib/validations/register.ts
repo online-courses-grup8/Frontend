@@ -21,6 +21,7 @@ export interface RegisterFormValues {
   firstName: string;
   lastName: string;
   email: string;
+  phoneNumber: string;
   password: string;
   confirm: string;
 }
@@ -31,6 +32,13 @@ export function validateRegisterForm(values: RegisterFormValues): Record<string,
   if (!values.lastName.trim()) errs.lastName = "Last name is required";
   if (!values.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email))
     errs.email = "Enter a valid email address";
+  
+  if (!values.phoneNumber.trim()) {
+    errs.phoneNumber = "Phone number is required";
+  } else if (!/^0\d{3} \d{3} \d{4}$/.test(values.phoneNumber)) {
+    errs.phoneNumber = "Enter a valid phone number (0555 555 5555)";
+  }
+
   if (values.password.length < 8)
     errs.password = "Password must be at least 8 characters";
   if (values.password !== values.confirm) errs.confirm = "Passwords do not match";
