@@ -7,6 +7,8 @@ import NavLink from "./NavLink";
 import { useState } from "react";
 import CartDrawer from "@/components/common/payment/PaymentSideBar";
 import { useCart } from "@/hooks/useCart";
+import { useSession } from "next-auth/react";
+import UserDropdown from "./UserDropdown";
 
 const BottomBar = ({
   isMobile,
@@ -18,6 +20,8 @@ const BottomBar = ({
   const logoImg = getAssetPath("img", "logo.png");
   const [isCartOpen, setIsCartOpen] = useState(false);
   const { items, refreshCart } = useCart();
+  const { data: session, status } = useSession();
+  const isLoggedIn = status === "authenticated" && !!session?.user;
 
   return (
     <>
@@ -31,7 +35,7 @@ const BottomBar = ({
           </Link>
         </div>
 
-        <div className="flex lg:items-center lg:gap-[60px] xxs:gap-[30px]">
+        <div className="flex lg:items-center lg:gap-[60px] xxs:gap-[20px]">
           <div className="flex items-center gap-[100px] xl:gap-[30px] lg:gap-y-0">
             {/* Desktop Nav */}
             {!isMobile && (
@@ -45,7 +49,7 @@ const BottomBar = ({
             )}
 
             {/* Right actions */}
-            <div className="flex items-center gap-x-[60px] xxs:gap-[30px]">
+            <div className="flex items-center gap-x-[60px] xxs:gap-[20px]">
               {/* Search Toggle */}
               <button className="ed-search-opener-btn group">
                 <svg
@@ -96,10 +100,14 @@ const BottomBar = ({
                 )}
               </button>
 
-              {!isMobile && (
-                <Link href="/contact" className="ed-btn">
-                  Apply Now
-                </Link>
+              {isLoggedIn ? (
+                !isMobile && <UserDropdown />
+              ) : (
+                !isMobile && (
+                  <Link href="/contact" className="ed-btn">
+                    Apply Now
+                  </Link>
+                )
               )}
             </div>
           </div>
@@ -108,7 +116,7 @@ const BottomBar = ({
           {isMobile && (
             <button
               type="button"
-              className="ed-mobile-menu-open-btn mr-0.5 text-edblue text-[18px] hover:text-edpurple transition-colors"
+              className="ed-mobile-menu-open-btn text-edblue text-[18px] hover:text-edpurple transition-colors"
               onClick={openSidebar}
               aria-label="Open menu"
             >
