@@ -8,11 +8,13 @@ import CourseCardFooter from "../../ui/course/CourseCardFooter";
 import { EnrolledCourseProps } from "@/types/course/EnrolledCourse";
 import { useSession } from "next-auth/react";
 import CurriculumModal from "./CurriculumModal";
+import { useRouter } from "next/navigation";
 
 type CourseProps = CourseCardProps | EnrolledCourseProps;
 
 const CourseCard: React.FC<CourseProps> = (props) => {
   const { status } = useSession();
+  const router = useRouter();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const isLoggedIn = status === "authenticated";
 
@@ -24,6 +26,14 @@ const CourseCard: React.FC<CourseProps> = (props) => {
       e.preventDefault();
       setIsModalOpen(true);
     }
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    // Trigger refresh for client-side hooks
+    window.dispatchEvent(new Event("refresh-courses"));
+    // Trigger refresh for server-side components
+    router.refresh();
   };
 
   return (
@@ -59,7 +69,7 @@ const CourseCard: React.FC<CourseProps> = (props) => {
 
       <CurriculumModal 
         isOpen={isModalOpen} 
-        onClose={() => setIsModalOpen(false)} 
+        onClose={handleCloseModal} 
         title={props.title}
         slug={props.slug}
       />

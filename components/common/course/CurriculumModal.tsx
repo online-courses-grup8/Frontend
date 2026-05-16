@@ -4,7 +4,7 @@ import { mapCurriculumApiResponseToData } from "@/lib/mappers/CurriculumMapper";
 import { getCourseCurriculum } from "@/services/my-courses-service";
 import { CurriculumData } from "@/types/CourseDetails/CurriculumTab";
 import { useSession } from "next-auth/react";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import CurriculumTab from "../courseDetails/CourseDetailsTab/CurriculumTab";
 
 interface CurriculumModalProps {
@@ -22,37 +22,37 @@ const CurriculumModal: React.FC<CurriculumModalProps> = ({
 }) => {
   const { data: session } = useSession();
   const [curriculumData, setCurriculumData] = useState<CurriculumData | null>(
-    null,
+    null
   );
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      if (!isOpen || !slug || !session?.user?.accessToken) return;
+  const fetchData = useCallback(async () => {
+    if (!slug || !session?.user?.accessToken) return;
 
-      setLoading(true);
-      try {
-        const response = await getCourseCurriculum(
-          session.user.accessToken,
-          slug,
-        );
-        if (response && response.payload) {
-          const mappedData = mapCurriculumApiResponseToData(response.payload);
-          setCurriculumData(mappedData);
-        }
-      } catch (error) {
-        console.error("Failed to fetch curriculum:", error);
-      } finally {
-        setLoading(false);
+    setLoading(true);
+    try {
+      const response = await getCourseCurriculum(
+        session.user.accessToken,
+        slug
+      );
+      if (response && response.payload) {
+        const mappedData = mapCurriculumApiResponseToData(response.payload);
+        setCurriculumData(mappedData);
       }
-    };
+    } catch (error) {
+      console.error("Failed to fetch curriculum:", error);
+    } finally {
+      setLoading(false);
+    }
+  }, [slug, session]);
 
+  useEffect(() => {
     if (isOpen) {
       fetchData();
       document.body.style.overflow = "hidden";
     } else {
       document.body.style.overflow = "unset";
-      setCurriculumData(null); // Clear data when closing
+      setCurriculumData(null);
     }
 
     return () => {
@@ -90,7 +90,7 @@ const CurriculumModal: React.FC<CurriculumModalProps> = ({
 
         {/* Body */}
         <div className="overflow-y-auto p-8 pt-0 min-h-[300px] flex flex-col">
-          {loading ? (
+          {loading && !curriculumData ? (
             <div className="flex-1 flex flex-col items-center justify-center gap-4 py-20">
               <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-edpurple"></div>
               <p className="text-edgray animate-pulse font-medium">
@@ -98,7 +98,12 @@ const CurriculumModal: React.FC<CurriculumModalProps> = ({
               </p>
             </div>
           ) : curriculumData ? (
-            <CurriculumTab data={curriculumData} activeTab="curriculum" />
+            <CurriculumTab 
+              data={curriculumData} 
+              activeTab="curriculum" 
+              courseSlug={slug}
+              onRefresh={fetchData}
+            />
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center py-20 text-center">
               <i className="fa-solid fa-circle-exclamation text-4xl text-gray-200 mb-4"></i>
