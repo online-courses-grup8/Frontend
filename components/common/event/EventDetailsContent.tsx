@@ -106,7 +106,7 @@ export default function EventDetailsContent({
       {/* Actions */}
       <div className="border-t border-slate-200 pt-6 flex items-center flex-wrap gap-5">
         <button
-          onClick={() => registerTicket(event.id ?? undefined)}
+          onClick={() => registerTicket(event.slug)}
           disabled={isRegistering}
           className="inline-flex items-center gap-2.5 h-14 rounded-xl bg-edpurple hover:bg-slate-800 transition-colors px-6 text-[17px] font-semibold text-white disabled:opacity-50 disabled:cursor-not-allowed"
         >

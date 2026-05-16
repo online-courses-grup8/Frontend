@@ -1,6 +1,6 @@
 import { extractErrorMessage } from "@/lib/error-utils";
 import { fetchJson, REVALIDATE } from "@/lib/fetchJson";
-import { mapApiToTicketProps } from "@/lib/mappers/TicketMapper";
+import { adaptRawResponse } from "@/lib/mappers/TicketMapper";
 import { PaginatedResponse } from "@/types/PaginationProps";
 import { TicketProps } from "@/types/event/Ticket";
 
@@ -17,27 +17,21 @@ export async function fetchMyTickets(
   page: number,
   limit: number,
   accessToken: string,
+  accessToken: string,
 ): Promise<PaginatedResponse<TicketProps>> {
   try {
-    const data = await fetchJson<{
-      results: any[];
-      totalPages: number;
-      currentPage: number;
-      totalItems: number;
-    }>(
-      `${API_BASE_URL}/api/v1/events/my-tickets/?page=${page}&limit=${limit}`,
+    const data = await fetchJson<any>(
+      `${API_BASE_URL}/api/v1/profile/my-events/?page=${page}&limit=${limit}`,
       REVALIDATE.SHORT,
       {
         headers: {
           Authorization: `Bearer ${accessToken}`,
         },
       },
+      },
     );
 
-    return {
-      ...data,
-      results: data.results.map((item) => mapApiToTicketProps(item)),
-    };
+    return adaptRawResponse(data, limit, page);
   } catch (error) {
     console.error("[fetchMyTickets]", error);
     return { ...EMPTY_TICKETS, currentPage: page };
@@ -45,19 +39,18 @@ export async function fetchMyTickets(
 }
 
 export async function registerForEvent(
-  eventId?: number,
-  accessToken?: string,
+  eventSlug: string,
+  accessToken: string,
 ): Promise<{ success: boolean; message: string }> {
   try {
     const response = await fetch(
-      `${API_BASE_URL}/api/v1/events/tickets/register/`,
+      `${API_BASE_URL}/api/v1/events/${eventSlug}/register/`,
       {
         method: "POST",
         headers: {
           Authorization: `Bearer ${accessToken}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ event_id: eventId }),
       },
     );
 
@@ -66,7 +59,8 @@ export async function registerForEvent(
     if (!response.ok) {
       return {
         success: false,
-        message: extractErrorMessage(result) || "Registration failed",
+        message:
+          result.errorMessage?.detail || result.detail || "Registration failed",
       };
     }
 
