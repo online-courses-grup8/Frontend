@@ -1,3 +1,4 @@
+import { extractErrorMessage } from "@/lib/error-utils";
 import { fetchJson, REVALIDATE } from "@/lib/fetchJson";
 import { adaptRawResponse } from "@/lib/mappers/TicketMapper";
 import { PaginatedResponse } from "@/types/PaginationProps";
@@ -16,6 +17,7 @@ export async function fetchMyTickets(
   page: number,
   limit: number,
   accessToken: string,
+  accessToken: string,
 ): Promise<PaginatedResponse<TicketProps>> {
   try {
     const data = await fetchJson<any>(
@@ -25,6 +27,7 @@ export async function fetchMyTickets(
         headers: {
           Authorization: `Bearer ${accessToken}`,
         },
+      },
       },
     );
 
