@@ -79,7 +79,7 @@ const HomeAbout = () => {
               <li>Expert mentors</li>
               <li>Lifetime Access</li>
             </ul>
-            <Link href="/about" className="ed-btn">
+            <Link href="/coming-soon" className="ed-btn">
               know more
             </Link>
           </div>
