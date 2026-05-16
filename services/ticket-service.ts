@@ -17,7 +17,6 @@ export async function fetchMyTickets(
   page: number,
   limit: number,
   accessToken: string,
-  accessToken: string,
 ): Promise<PaginatedResponse<TicketProps>> {
   try {
     const data = await fetchJson<any>(
@@ -27,7 +26,6 @@ export async function fetchMyTickets(
         headers: {
           Authorization: `Bearer ${accessToken}`,
         },
-      },
       },
     );
 
@@ -59,8 +57,7 @@ export async function registerForEvent(
     if (!response.ok) {
       return {
         success: false,
-        message:
-          result.errorMessage?.detail || result.detail || "Registration failed",
+        message: extractErrorMessage(result) || "Registration failed",
       };
     }
 
