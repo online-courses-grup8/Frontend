@@ -35,7 +35,7 @@ const EventSideBar = ({ event }: EventSidebarProps) => {
         <EventInfoList details={eventDetails} />
 
         <button
-          onClick={() => registerTicket(event.id)}
+          onClick={() => registerTicket(event.slug)}
           disabled={isRegistering}
           className="flex items-center justify-center h-14 bg-edpurple text-white font-bold rounded-lg gap-2 hover:bg-[#001D3D] transition-all w-full disabled:opacity-50 disabled:cursor-not-allowed"
         >
