@@ -7,6 +7,8 @@ import NavLink from "./NavLink";
 import { useState } from "react";
 import CartDrawer from "@/components/common/payment/PaymentSideBar";
 import { useCart } from "@/hooks/useCart";
+import { useSession } from "next-auth/react";
+import UserAccountDropdown from "./UserAccountDropdown";
 
 const BottomBar = ({
   isMobile,
@@ -18,6 +20,8 @@ const BottomBar = ({
   const logoImg = getAssetPath("img", "logo.png");
   const [isCartOpen, setIsCartOpen] = useState(false);
   const { items, refreshCart } = useCart();
+  const { data: session, status } = useSession();
+  const isLoggedIn = status === "authenticated" && !!session?.user;
 
   return (
     <>
@@ -97,9 +101,13 @@ const BottomBar = ({
               </button>
 
               {!isMobile && (
-                <Link href="/contact" className="ed-btn">
-                  Apply Now
-                </Link>
+                isLoggedIn ? (
+                  <UserAccountDropdown />
+                ) : (
+                  <Link href="/contact" className="ed-btn">
+                    Apply Now
+                  </Link>
+                )
               )}
             </div>
           </div>
