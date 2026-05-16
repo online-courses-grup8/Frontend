@@ -30,7 +30,7 @@ export default async function MyCoursesPage() {
   if (!session?.user) {
     redirect("/login");
   }
-
+  console.log(session);
   return (
     <main>
       <Breadcrumb Label="My Courses" />

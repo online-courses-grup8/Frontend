@@ -7,6 +7,7 @@ export interface Lesson {
   isLocked?: boolean;
   isDone?: boolean;
   isFirst?: boolean;
+  videoUrl?: string;
 }
 
 export interface CurriculumSection {
@@ -24,5 +25,7 @@ export interface CurriculumData {
 export interface CurriculumTabProps {
   data: CurriculumData;
   activeTab: string;
+  courseSlug?: string;
+  onRefresh?: () => Promise<void>;
 }
 

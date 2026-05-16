@@ -1,4 +1,4 @@
-import { mapToEnrolledCourse } from "@/lib/mappers/MyCourseMapper";
+import { adaptRawResponse } from "@/lib/mappers/MyCourseMapper";
 import { EnrolledCourseProps } from "@/types/course/EnrolledCourse";
 import { PaginatedResponse } from "@/types/PaginationProps";
 
@@ -30,7 +30,7 @@ export async function getEnrolledCourses(
 ): Promise<PaginatedResponse<EnrolledCourseProps>> {
   try {
     const res = await fetch(
-      `${API_BASE_URL}/api/v1/enrollments/my-courses/?page=${page}&limit=${limit}`,
+      `${API_BASE_URL}/api/v1/profile/my-courses/?page=${page}&limit=${limit}`,
       {
         method: "GET",
         headers: {
@@ -48,23 +48,83 @@ export async function getEnrolledCourses(
 
     const data = await res.json();
 
-    if (Array.isArray(data)) {
-      return {
-        results: data.map(mapToEnrolledCourse),
-        totalPages: 1,
-        currentPage: 1,
-        totalItems: data.length,
-      };
-    }
-
-    return {
-      results: (data.results ?? []).map(mapToEnrolledCourse),
-      totalPages: data.totalPages ?? 0,
-      currentPage: data.currentPage ?? page,
-      totalItems: data.totalItems ?? 0,
-    };
+    return adaptRawResponse(data, limit, page);
   } catch (err) {
     console.error("[getEnrolledCourses]", err);
     return { ...EMPTY_ENROLLED_COURSES, currentPage: page };
+  }
+}
+
+/**
+ * Fetches the curriculum for a specific enrolled course.
+ * 
+ * @param accessToken - The JWT access token.
+ * @param slug - The unique slug of the course.
+ * @returns The curriculum API response.
+ */
+export async function getCourseCurriculum(
+  accessToken: string,
+  slug: string
+): Promise<any> {
+  try {
+    const res = await fetch(
+      `${API_BASE_URL}/api/v1/profile/my-courses/${slug}/curriculum/`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${accessToken}`,
+        },
+        cache: "no-store",
+      }
+    );
+
+    if (!res.ok) {
+      console.error(`[getCourseCurriculum] HTTP ${res.status}`);
+      return null;
+    }
+
+    return await res.json();
+  } catch (err) {
+    console.error("[getCourseCurriculum]", err);
+    return null;
+  }
+}
+
+/**
+ * Marks a lesson as completed for the user.
+ * 
+ * @param accessToken - The JWT access token.
+ * @param slug - The course slug.
+ * @param lessonId - The ID of the lesson.
+ * @returns A response message.
+ */
+export async function completeLesson(
+  accessToken: string,
+  slug: string,
+  lessonId: number
+): Promise<{ message: string } | null> {
+  try {
+    const res = await fetch(
+      `${API_BASE_URL}/api/v1/profile/my-courses/${slug}/lessons/${lessonId}/complete/`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({}),
+      }
+    );
+
+    if (!res.ok) {
+      console.error(`[completeLesson] HTTP ${res.status}`);
+      return null;
+    }
+
+    return await res.json();
+  } catch (err) {
+    console.error("[completeLesson]", err);
+    return null;
   }
 }

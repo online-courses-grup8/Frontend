@@ -26,6 +26,7 @@ const CourseCardFooter = ({
           <Link
             href={`/teachers/${authorSlug}`}
             className="text-edblue hover:text-edpurple transition-colors font-medium"
+            onClick={(e) => e.stopPropagation()}
           >
             {authorName}
           </Link>
