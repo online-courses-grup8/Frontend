@@ -22,3 +22,21 @@ interface BottomBarProps {
   searchOpen: boolean;
   isSticky: boolean;
 }
+
+interface MobileUserDropdownProps {
+  fullName: string;
+  onClose: () => void;
+}
+
+interface MobileUserDropdownItemProps {
+  href?: string;
+  onClick?: () => void;
+  iconClass: string;
+  iconBgClass: string;
+  iconColorClass: string;
+  label: string;
+  labelColorClass?: string;
+  hoverClass?: string;
+  isAction?: boolean;
+  actionFn?: (payload: FormData) => void;
+}

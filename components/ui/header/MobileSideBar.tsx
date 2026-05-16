@@ -3,15 +3,19 @@ import { NavItems } from "@/constants/header/BottomBarData";
 import { getAssetPath } from "@/lib/assets";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import NavLink from "./NavLink";
 import { useSession } from "next-auth/react";
-import { logoutAction } from "@/app/actions/auth";
+import MobileUserDropdown from "./MobileUserDropdown";
 
 export default function MobileSidebar({ isOpen, onClose }: MobileSidebarProps) {
   const sidebarRef = useRef<HTMLDivElement>(null);
   const { data: session, status } = useSession();
   const isLoggedIn = status === "authenticated" && !!session?.user;
+
+  const firstName = session?.user?.firstName || "";
+  const lastName = session?.user?.lastName || "";
+  const fullName = `${firstName} ${lastName}`.trim() || "User";
 
   // Close on outside click
   useEffect(() => {
@@ -77,45 +81,33 @@ export default function MobileSidebar({ isOpen, onClose }: MobileSidebarProps) {
             ))}
           </ul>
 
-          {/* Mobile CTA */}
-          <div className="p-5">
-            <Link
-              href="/contact"
-              className="ed-btn w-full justify-center"
-              onClick={onClose}
-            >
-              Apply Now
-            </Link>
-          </div>
-          {/* Mobile Auth Actions */}
+          {/* Mobile Auth Actions / User Menu */}
           {!isLoggedIn ? (
-            <div className="px-5 pb-5 pt-10 flex flex-col gap-3">
+            <div className="px-5 pb-5 pt-5 flex flex-col gap-3">
+              <Link
+                href="/contact"
+                className="ed-btn w-full justify-center"
+                onClick={onClose}
+              >
+                Apply Now
+              </Link>
               <Link
                 href="/register"
-                className="ed-btn w-full  !bg-transparent border border-edblue !text-edblue hover:!bg-edblue hover:!text-white justify-center"
+                className="ed-btn w-full !bg-transparent border border-edblue !text-edblue hover:!bg-edblue hover:!text-white justify-center"
                 onClick={onClose}
               >
                 Sign Up
               </Link>
               <Link
                 href="/login"
-                className="ed-btn w-full  justify-center"
+                className="ed-btn w-full justify-center"
                 onClick={onClose}
               >
                 Sign in
               </Link>
             </div>
           ) : (
-            <div className="p-5">
-              <form action={logoutAction} onSubmit={onClose}>
-                <button
-                  type="submit"
-                  className="ed-btn w-full  justify-center"
-                >
-                  Logout
-                </button>
-              </form>
-            </div>
+            <MobileUserDropdown fullName={fullName} onClose={onClose} />
           )}
         </nav>
       </div>
