@@ -1,5 +1,5 @@
 "use client";
-import { NavItems } from "@/constants/header/TopBarData";
+import { NavItems } from "@/constants/header/BottomBarData";
 import { getAssetPath } from "@/lib/assets";
 import Image from "next/image";
 import Link from "next/link";

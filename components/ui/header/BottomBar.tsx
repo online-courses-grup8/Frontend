@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
-import { NavItems } from "@/constants/header/TopBarData";
+import { NavItems } from "@/constants/header/BottomBarData";
 import { getAssetPath } from "@/lib/assets";
 import NavLink from "./NavLink";
 import { useState } from "react";
@@ -120,9 +120,8 @@ const BottomBar = ({
 
       {/* Search Bar Dropdown */}
       <div
-        className={`overflow-hidden transition-all duration-300 bg-white border-t border-gray-100 ${
-          searchOpen ? "max-h-[80px] opacity-100" : "max-h-0 opacity-0"
-        }`}
+        className={`overflow-hidden transition-all duration-300 bg-white border-t border-gray-100 ${searchOpen ? "max-h-[80px] opacity-100" : "max-h-0 opacity-0"
+          }`}
       >
         <form
           className="flex items-center gap-3 px-8 py-4"
