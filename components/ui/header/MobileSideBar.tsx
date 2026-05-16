@@ -78,15 +78,17 @@ export default function MobileSidebar({ isOpen, onClose }: MobileSidebarProps) {
           </ul>
 
           {/* Mobile CTA */}
-          <div className="p-5">
-            <Link
-              href="/contact"
-              className="ed-btn w-full justify-center"
-              onClick={onClose}
-            >
-              Apply Now
-            </Link>
-          </div>
+          {!isLoggedIn && (
+            <div className="p-5">
+              <Link
+                href="/contact"
+                className="ed-btn w-full justify-center"
+                onClick={onClose}
+              >
+                Apply Now
+              </Link>
+            </div>
+          )}
           {/* Mobile Auth Actions */}
           {!isLoggedIn ? (
             <div className="px-5 pb-5 pt-10 flex flex-col gap-3">
@@ -106,12 +108,40 @@ export default function MobileSidebar({ isOpen, onClose }: MobileSidebarProps) {
               </Link>
             </div>
           ) : (
-            <div className="p-5">
+            <div className="px-5 pb-5 flex flex-col gap-1">
+              <Link
+                href="/my-courses"
+                className="flex items-center gap-3 px-4 py-3 text-edblue hover:bg-edpurple/5 hover:text-edpurple rounded-xl transition-colors group"
+                onClick={onClose}
+              >
+                <i className="fa-solid fa-book-open text-sm w-5" />
+                <span className="font-medium">My Courses</span>
+              </Link>
+              <Link
+                href="/my-tickets"
+                className="flex items-center gap-3 px-4 py-3 text-edblue hover:bg-edpurple/5 hover:text-edpurple rounded-xl transition-colors group"
+                onClick={onClose}
+              >
+                <i className="fa-solid fa-ticket text-sm w-5" />
+                <span className="font-medium">My Tickets</span>
+              </Link>
+              <Link
+                href="/profile"
+                className="flex items-center gap-3 px-4 py-3 text-edblue hover:bg-edpurple/5 hover:text-edpurple rounded-xl transition-colors group"
+                onClick={onClose}
+              >
+                <i className="fa-solid fa-user text-sm w-5" />
+                <span className="font-medium">Personal Information</span>
+              </Link>
+              
+              <div className="h-px bg-gray-100 my-2" />
+
               <form action={logoutAction} onSubmit={onClose}>
                 <button
                   type="submit"
-                  className="ed-btn w-full  justify-center"
+                  className="ed-btn w-full justify-center !bg-red-50 !text-red-500 hover:!bg-red-500 hover:!text-white border-none shadow-none"
                 >
+                  <i className="fa-solid fa-right-from-bracket mr-2" />
                   Logout
                 </button>
               </form>
