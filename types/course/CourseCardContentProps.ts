@@ -6,5 +6,5 @@ export interface CourseCardContentProps {
   students: number;
   lessons: number;
   curreny?: string;
-  isLoggedIn?: boolean;
+  isEnrolled?: boolean;
 }
