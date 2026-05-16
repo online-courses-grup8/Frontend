@@ -20,9 +20,10 @@ const CourseCard: React.FC<CourseProps> = (props) => {
 
   const hasPrice = "price" in props;
   const hasProgress = "progress" in props;
+  const isEnrolled = isLoggedIn && hasProgress;
 
   const handleCardClick = (e: React.MouseEvent) => {
-    if (isLoggedIn) {
+    if (isEnrolled) {
       e.preventDefault();
       setIsModalOpen(true);
     }
@@ -39,7 +40,7 @@ const CourseCard: React.FC<CourseProps> = (props) => {
   return (
     <>
       <div 
-        className={`ed-2-single-course mix personal-skill border border-[#e5e5e5] rounded-[10px] p-[20px] group transition-all duration-300 ${isLoggedIn ? "cursor-pointer hover:border-edpurple hover:shadow-lg" : ""}`}
+        className={`ed-2-single-course mix personal-skill border border-[#e5e5e5] rounded-[10px] p-[20px] group transition-all duration-300 ${isEnrolled ? "cursor-pointer hover:border-edpurple hover:shadow-lg" : ""}`}
         onClick={handleCardClick}
       >
         {/* 1. Top Section: Image & Badge */}
@@ -54,7 +55,7 @@ const CourseCard: React.FC<CourseProps> = (props) => {
           students={props.students}
           lessons={props.lessons}
           curreny={hasPrice ? props.currency : undefined}
-          isLoggedIn={isLoggedIn}
+          isEnrolled={isEnrolled}
         />
 
         {/* 3. Bottom Section: Author & Rating */}
