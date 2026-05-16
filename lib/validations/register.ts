@@ -33,6 +33,8 @@ export function validateRegisterForm(values: RegisterFormValues): Record<string,
     errs.email = "Enter a valid email address";
   if (values.password.length < 8)
     errs.password = "Password must be at least 8 characters";
+  else if (!/[A-Z]/.test(values.password))
+    errs.password = "Password must contain at least one uppercase letter.";
   if (values.password !== values.confirm) errs.confirm = "Passwords do not match";
   return errs;
 }

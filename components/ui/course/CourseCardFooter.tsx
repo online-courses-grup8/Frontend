@@ -1,12 +1,13 @@
-import { CourseFooterProps } from "@/types/course/CourseCardFooterProps";
-import React from "react";
-import { StarRating } from "../StarRating";
-import { getAssetPath } from "@/lib/assets";
 import ProgressBar from "@/components/common/myCourse/ProgressBar";
+import { getAssetPath } from "@/lib/assets";
+import { CourseFooterProps } from "@/types/course/CourseCardFooterProps";
+import Link from "next/link";
+import { StarRating } from "../StarRating";
 
 const CourseCardFooter = ({
   authorName,
   authorImageName,
+  authorSlug,
   rating,
   progress,
 }: CourseFooterProps) => {
@@ -22,12 +23,12 @@ const CourseCardFooter = ({
             alt={authorName}
             className="w-8.5 aspect-square object-cover rounded-full"
           />
-          <a
-            href="#"
+          <Link
+            href={`/teachers/${authorSlug}`}
             className="text-edblue hover:text-edpurple transition-colors font-medium"
           >
             {authorName}
-          </a>
+          </Link>
         </div>
 
         {/* Course Rating */}

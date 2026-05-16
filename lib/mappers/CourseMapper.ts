@@ -33,6 +33,7 @@ export const mapApiToCourseProps = (apiData: any): CourseCardProps => {
     // Flattening the instructor object
     authorName: apiData.instructor.name,
     authorImageName: apiData.instructor.photo || "/assets/default-avatar.png",
+    authorSlug: apiData.instructor.slug,
 
     rating: apiData.rating,
 

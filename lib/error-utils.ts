@@ -4,7 +4,6 @@
  */
 export function extractErrorMessage(data: any): string | undefined {
   if (!data) return undefined;
-
   const error = data.errorMessage || data.error || data.message || data.detail;
 
   if (typeof error === "string") return error;
@@ -28,21 +27,35 @@ export function extractErrorMessage(data: any): string | undefined {
  * Utility to extract field-level errors and map them to frontend keys.
  * Maps snake_case (backend) to camelCase (frontend).
  */
-export function extractFieldErrors(data: any): Record<string, string> | undefined {
-  const error = data.errorMessage || data.error;
+export function extractFieldErrors(
+  data: any,
+): Record<string, string> | undefined {
+  if (!data) return undefined;
 
-  if (error && typeof error === "object" && !error.detail) {
+  // Check common error wrappers, or fall back to the root object
+  const error = data.errorMessage || data.error || (typeof data === "object" ? data : null);
+
+  if (error && typeof error === "object" && !Array.isArray(error)) {
     const formatted: Record<string, string> = {};
 
     for (const [key, value] of Object.entries(error)) {
-      // Map common backend snake_case keys to frontend camelCase
+      // 'detail' is a general error message in DRF, not a field error
+      if (key === "detail") continue;
+
+      // 1. Map common backend snake_case keys to frontend camelCase
       let frontendKey = key;
       if (key === "first_name") frontendKey = "firstName";
       if (key === "last_name") frontendKey = "lastName";
+      if (key === "phone_number") frontendKey = "phone";
+      if (key === "current_password") frontendKey = "oldPassword";
+      if (key === "new_password") frontendKey = "newPassword";
+      if (key === "confirm_new_password") frontendKey = "newPassword2";
 
-      // Extract the first error message if it's an array
+      // 2. Extract the first error message if it's an array, or the string itself
       if (Array.isArray(value) && value.length > 0) {
-        formatted[frontendKey] = value[0];
+        if (typeof value[0] === "string") {
+          formatted[frontendKey] = value[0];
+        }
       } else if (typeof value === "string") {
         formatted[frontendKey] = value;
       }
