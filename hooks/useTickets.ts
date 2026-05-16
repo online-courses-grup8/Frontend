@@ -3,8 +3,6 @@ import { fetchMyTickets, registerForEvent } from "@/services/ticket-service";
 import { TicketProps } from "@/types/event/Ticket";
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
-import { useSession } from "next-auth/react";
-import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 /**
@@ -30,13 +28,6 @@ export const useTickets = (initialLimit: number = 6) => {
     const loadData = async () => {
       setLoading(true);
       try {
-        const res = await fetchMyTickets(
-          currentPage,
-          initialLimit,
-          accessToken,
-        );
-        // adaptRawDataResponse handles count to totalPages conversion if needed
-        const adapted = adaptRawDataResponse(res, currentPage);
 
         const res = await fetchMyTickets(
           currentPage,
@@ -65,9 +56,6 @@ export const useTickets = (initialLimit: number = 6) => {
     }
 
     setIsRegistering(true);
-
-    const registrationPromise = registerForEvent(eventId, accessToken);
-
     const registrationPromise = registerForEvent(eventSlug, accessToken);
 
     toast.promise(registrationPromise, {
@@ -91,14 +79,6 @@ export const useTickets = (initialLimit: number = 6) => {
     }
   };
 
-  return {
-    tickets,
-    currentPage,
-    totalPages,
-    setCurrentPage,
-    loading,
-    registerTicket,
-    isRegistering,
   return {
     tickets,
     currentPage,
