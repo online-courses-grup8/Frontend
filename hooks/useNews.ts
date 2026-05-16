@@ -1,5 +1,4 @@
 "use client";
-import { adaptRawDataResponse } from "@/lib/AdaptRawDataResponse";
 import { fetchNews } from "@/services/news-service";
 import { NewsCardProps } from "@/types/news/NewsCardProps";
 import { useState, useEffect } from "react";
@@ -21,11 +20,9 @@ export const useNews = (initialLimit: number = 6) => {
       setLoading(true);
       try {
         const res = await fetchNews(currentPage, initialLimit);
-        // Using adaptRawDataResponse for consistency with other hooks
-        const data = adaptRawDataResponse(res, currentPage);
-        
+        console.log("[useNews] Fetched news:", res);
         setNews(res.results);
-        setTotalPages(res.totalPages || data.totalPages);
+        setTotalPages(res.totalPages);
       } catch (error) {
         console.error("[useNews]", error);
       } finally {

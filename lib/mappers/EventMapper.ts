@@ -1,4 +1,6 @@
 import { EventCardProps } from "@/types/event/EventCard";
+import { PaginatedResponse } from "@/types/PaginationProps";
+import { adaptPaginatedResponse } from "./BaseMapper";
 
 /**
  * Maps and transforms raw Event API data into the EventCardProps interface format.
@@ -47,4 +49,20 @@ export const mapApiToEventProps = (apiData: any): EventCardProps => {
     timeRange: timeRange,
     description: apiData.description,
   };
+};
+
+/**
+ * Adapts the standardized raw API response containing a payload with paginated events.
+ *
+ * @param {any} rawResponse - The full response object from the backend.
+ * @param {number} limit - The items per page used in the request (default 6).
+ * @param {number} page - Optional current page number.
+ * @returns {PaginatedResponse<EventCardProps>}
+ */
+export const adaptRawResponse = (
+  rawResponse: any,
+  limit: number = 6,
+  page?: number
+): PaginatedResponse<EventCardProps> => {
+  return adaptPaginatedResponse(rawResponse, mapApiToEventProps, limit, page);
 };
