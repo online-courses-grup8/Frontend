@@ -9,6 +9,7 @@ export interface CourseCardProps {
   lessons: number;
   authorName: string;
   authorImageName: string;
+  authorSlug: string;
   rating: number;
   currency: string;
 }
