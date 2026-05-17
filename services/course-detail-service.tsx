@@ -52,6 +52,7 @@ export async function getCourseReviews(
   try {
     const data = await fetchJson(
       `${API_BASE_URL}/api/v1/courses/${slug}/reviews/`,
+      0, // Disable caching so new comments appear in real time on router.refresh()
     );
     return mapApiToCourseReview(data);
   } catch (error) {
@@ -114,3 +115,56 @@ export async function getCourseData(slug: string): Promise<{
     sidebar: mapApiToSidebar(data),
   };
 }
+
+export async function submitCourseComment(
+  slug: string,
+  data: { name?: string; email?: string; message: string; rating: number },
+  accessToken?: string,
+): Promise<any> {
+  try {
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+    };
+
+    if (accessToken) {
+      headers["Authorization"] = `Bearer ${accessToken}`;
+    }
+
+    const response = await fetch(`${API_BASE_URL}/api/v1/courses/${slug}/comments/`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => null);
+
+      if (
+        errorData?.errorMessage &&
+        typeof errorData.errorMessage === "object"
+      ) {
+        throw {
+          isValidationError: true,
+          message: "Please fix the validation errors below.",
+          errors: errorData.errorMessage,
+        };
+      }
+
+      throw new Error(
+        errorData?.message ||
+        `[${response.status}] Failed to submit review: ${response.statusText}`,
+      );
+    }
+
+    const contentType = response.headers.get("content-type");
+    if (contentType && contentType.includes("application/json")) {
+      return await response.json();
+    }
+
+    return null;
+  } catch (error) {
+    console.error("[submitCourseComment]", error);
+    throw error;
+  }
+}
+

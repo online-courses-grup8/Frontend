@@ -1,11 +1,63 @@
 "use client";
 
+import { useState } from "react";
 import { getAssetPath } from "@/lib/assets";
 import { ReviewTabProps } from "@/types/CourseDetails/ReviewTab";
 import Image from "next/image";
 import { StarRating } from "@/components/ui/StarRating";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
+import { submitCourseComment } from "@/services/course-detail-service";
+import { toast } from "sonner";
 
-const ReviewTab = ({ data, activeTab }: ReviewTabProps) => {
+const ReviewTab = ({ data, activeTab, slug }: ReviewTabProps) => {
+  const { data: session, status } = useSession();
+  const isLoggedIn = status === "authenticated" && !!session?.user;
+  const router = useRouter();
+
+  const [userRating, setUserRating] = useState<number>(0);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+  console.log(data);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    setFieldErrors({});
+
+    // Determine payload based on login state
+    const payload = isLoggedIn
+      ? { message, rating: userRating }
+      : { name, email, message, rating: userRating };
+
+    const promise = submitCourseComment(slug, payload, session?.user?.accessToken)
+      .then(() => {
+        setName("");
+        setEmail("");
+        setMessage("");
+        setUserRating(0);
+        router.refresh(); // Refresh route data to pull fresh comments/reviews
+      })
+      .catch((err: any) => {
+        if (err?.isValidationError && err.errors) {
+          setFieldErrors(err.errors);
+        }
+        throw err;
+      })
+      .finally(() => {
+        setIsSubmitting(false);
+      });
+
+    toast.promise(promise, {
+      loading: "Submitting your review...",
+      success: "Your review has been posted successfully!",
+      error: (err: any) => err.message || "Failed to post your review. Please try again.",
+    });
+  };
+
   return (
     <div
       id="reviews"
@@ -51,7 +103,7 @@ const ReviewTab = ({ data, activeTab }: ReviewTabProps) => {
 
         {/* Reviews List */}
         <h4 className="font-semibold text-[30px] mb-[28px]">Reviews</h4>
-        <div className="space-y-[30px]">
+        <div className="space-y-[30px] mb-[50px]">
           {data.userReviews.map((review, i) => (
             <div
               key={i}
@@ -59,7 +111,7 @@ const ReviewTab = ({ data, activeTab }: ReviewTabProps) => {
             >
               <div className="user-img rounded-full overflow-hidden w-[60px] h-[60px] shrink-0 relative">
                 <Image
-                  src={getAssetPath("img", review.img || "anonymous.jpeg")}
+                  src={getAssetPath("profile", review.img || "anonymous.jpeg")}
                   alt={review.name}
                   fill
                   className="object-cover"
@@ -88,9 +140,119 @@ const ReviewTab = ({ data, activeTab }: ReviewTabProps) => {
             </div>
           ))}
         </div>
+
+        {/* Write a Review Form */}
+        <div className="mt-[50px]">
+          <h5 className="font-semibold text-[22px] text-edblue mb-[17px]">
+            Write a Review
+          </h5>
+
+          <StarRating
+            rating={userRating}
+            setRating={setUserRating}
+            isInteractive={true}
+          />
+
+          <form
+            onSubmit={handleSubmit}
+            className="grid grid-cols-2 xxs:grid-cols-1 gap-[30px] xs:gap-[20px] text-[16px]"
+            noValidate
+          >
+            {!isLoggedIn && (
+              <>
+                <div>
+                  <label
+                    htmlFor="review-name"
+                    className="font-lato font-semibold text-edblue block mb-[12px]"
+                  >
+                    Your Name*
+                  </label>
+                  <input
+                    type="text"
+                    id="review-name"
+                    placeholder="Your Name"
+                    className={`border h-[55px] px-[20px] xs:px-[15px] rounded-[4px] w-full focus:outline-none ${fieldErrors.name ? "border-red-500" : "border-[#ECECEC]"
+                      }`}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    required
+                  />
+                  {fieldErrors.name && (
+                    <p className="text-red-500 text-[14px] mt-[8px]">
+                      {fieldErrors.name[0]}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="review-email"
+                    className="font-lato font-semibold text-edblue block mb-[12px]"
+                  >
+                    Your Email*
+                  </label>
+                  <input
+                    type="email"
+                    id="review-email"
+                    placeholder="Your Email"
+                    className={`border h-[55px] px-[20px] xs:px-[15px] rounded-[4px] w-full focus:outline-none ${fieldErrors.email ? "border-red-500" : "border-[#ECECEC]"
+                      }`}
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                  />
+                  {fieldErrors.email && (
+                    <p className="text-red-500 text-[14px] mt-[8px]">
+                      {fieldErrors.email[0]}
+                    </p>
+                  )}
+                </div>
+              </>
+            )}
+
+            <div className="col-span-2 xxs:col-span-1">
+              <label
+                htmlFor="review-message"
+                className="font-lato font-semibold text-edblue block mb-[12px]"
+              >
+                Your Message*
+              </label>
+              <textarea
+                id="review-message"
+                placeholder="Your Message"
+                className={`border h-[145px] p-[20px] rounded-[4px] w-full focus:outline-none ${fieldErrors.message ? "border-red-500" : "border-[#ECECEC]"
+                  }`}
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                required
+              ></textarea>
+              {fieldErrors.message && (
+                <p className="text-red-500 text-[14px] mt-[8px]">
+                  {fieldErrors.message[0]}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="bg-edpurple h-[55px] px-[24px] rounded-[10px] text-[16px] font-medium text-white hover:bg-edblue transition-all disabled:opacity-70 disabled:cursor-not-allowed"
+              >
+                {isSubmitting ? "Submitting..." : "Post Review"}
+                {!isSubmitting && (
+                  <span className="icon pl-[10px]">
+                    <i className="fa-solid fa-arrow-right-long"></i>
+                  </span>
+                )}
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   );
 };
 
 export default ReviewTab;
+
