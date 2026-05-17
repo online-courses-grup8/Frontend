@@ -1,10 +1,10 @@
 "use client";
 
+import CheckoutContainer from "@/components/common/checkout/CheckoutContainer";
 import { useCart } from "@/hooks/useCart";
 import { CheckoutCartItem } from "@/types/checkout/CheckoutInterfaces";
-import CheckoutContainer from "@/components/common/checkout/CheckoutContainer";
-import { useRouter } from "next/navigation";
 import { CartItem } from "@/types/payment/CartItem";
+import { useRouter } from "next/navigation";
 
 export default function CheckoutPage() {
   const { items, isLoading } = useCart();
@@ -44,7 +44,7 @@ export default function CheckoutPage() {
   }));
 
   const handleClose = () => {
-    router.push("/my-courses");
+    router.push("/courses");
   };
 
   return (
