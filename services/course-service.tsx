@@ -25,12 +25,18 @@ export async function getCourseById(id: string): Promise<unknown | null> {
 export async function fetchCourses(
   page: number,
   limit: number,
+  categorySlug?: string,
 ): Promise<PaginatedResponse<CourseCardProps>> {
   try {
-    const data = await fetchJson<any>(
-      `${API_BASE_URL}/api/v1/courses/?page=${page}&limit=${limit}`
-    );
-    console.log(data);
+    let url = `${API_BASE_URL}/api/v1/courses/?page=${page}&limit=${limit}`;
+
+    // If categorySlug is specified and is not "all", use the dedicated by-category endpoint
+    if (categorySlug && categorySlug !== "all") {
+      url = `${API_BASE_URL}/api/v1/courses/by-category/?category=${categorySlug}&page=${page}&limit=${limit}`;
+    }
+
+    const data = await fetchJson<any>(url);
+    console.log("[fetchCourses] response data:", data);
     return adaptRawResponse(data, limit, page);
   } catch (error) {
     console.error("[fetchCourses]", error);

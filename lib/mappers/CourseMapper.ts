@@ -40,6 +40,10 @@ export const mapApiToCourseProps = (apiData: any): CourseCardProps => {
 
     // Setting a default currency since it's missing in API
     currency: "$",
+
+    // Mapping category information
+    categorySlug: apiData.category?.slug,
+    categoryName: apiData.category?.name,
   };
 };
 

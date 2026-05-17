@@ -11,5 +11,6 @@ export const mapApiToFaqProps = (apiData: any): FaqProps => {
     id: apiData.id,
     question: apiData.question,
     answer: apiData.answer,
+    isFeatured: apiData.is_featured,
   };
 };
