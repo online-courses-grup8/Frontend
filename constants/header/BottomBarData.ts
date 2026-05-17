@@ -1,6 +1,6 @@
 export const NavItems: NavItem[] = [
   { label: "Home", href: "/" },
-  { label: "About us", href: "/about" },
+  { label: "About us", href: "/coming-soon" },
   {
     label: "Courses ",
     href: "/courses",
