@@ -30,5 +30,7 @@ export interface CourseReviewData {
 export interface ReviewTabProps {
   data: CourseReviewData;
   activeTab: string;
+  slug: string;
 }
+
 

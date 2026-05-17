@@ -6,7 +6,6 @@ import RightSideBar from "@/components/common/courseDetails/RightSideBar";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import { Suspense } from "react";
 import CourseMetaSkeleton from "./CourseMetaSkeleton";
-import FeedbackForm from "@/components/ui/Form";
 import {
   getCourseData,
   getCourseReviews,
@@ -29,6 +28,7 @@ export default async function CourseDetails({ params }: DetailProps) {
   const reviewData = await getCourseReviews(slug);
   const instructorData = await getInstructorData(slug);
   const curriculumData = await getCurriculumData(slug);
+  console.log(reviewData);
   const { overview, meta, sidebar } = await getCourseData(slug);
   return (
     <>
@@ -72,14 +72,7 @@ export default async function CourseDetails({ params }: DetailProps) {
                   instructorData={instructorData}
                   curriculumData={curriculumData}
                   CourseOverviewData={overview}
-                />
-
-                {/* Review Form */}
-                <FeedbackForm
-                  title="Write a Review"
-                  showStars={true}
-                  textareaLabel="Your Message*"
-                  buttonText="Post Review"
+                  slug={slug}
                 />
               </div>
             </div>
