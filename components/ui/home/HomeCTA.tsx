@@ -1,6 +1,6 @@
+import { getAssetPath } from "@/lib/assets";
 import Image from "next/image";
 import Link from "next/link";
-import { getAssetPath } from "@/lib/assets";
 
 const HomeCTA = () => {
   return (
@@ -37,9 +37,8 @@ const HomeCTA = () => {
             <Image
               src={getAssetPath("img", "cta-2-img.png")}
               alt="image"
-              width={400}
-              height={400}
-              className="w-auto h-auto"
+              width={353}
+              height={413}
             />
             {/* vector */}
             <div className="aspect-square w-[386px] border-[57px] border-edyellow rounded-full absolute bottom-0 right-[25%] translate-y-[50%] -z-[1]"></div>
