@@ -1,4 +1,3 @@
-import { auth } from "@/auth";
 import HomeAbout from "@/components/ui/home/HomeAbout";
 import HomeBanner from "@/components/ui/home/HomeBanner";
 import HomeCategories from "@/components/ui/home/HomeCategories";
@@ -14,20 +13,16 @@ import HomeStats from "@/components/ui/home/HomeStats";
 import HomeTestimonials from "@/components/ui/home/HomeTestimonials";
 
 export default async function Home() {
-  const session = await auth();
-  const isLoggedIn = !!session?.user;
-  const accessToken = session?.user?.accessToken;
-
   return (
     <main>
       <HomeBanner />
       <HomeCategories />
-      <HomeCourses accessToken={accessToken} isRecommended={isLoggedIn} />
+      <HomeCourses isRecommended={false} />
       <HomeAbout />
-      <HomeEvents accessToken={accessToken} isMyEvents={isLoggedIn} />
+      <HomeEvents isMyEvents={false} />
       <HomeCTA />
       <HomeFAQ />
-      <HomeInstructors accessToken={accessToken} isMyInstructors={isLoggedIn} />
+      <HomeInstructors isMyInstructors={false} />
       <HomeTestimonials />
       <HomeStats />
       <HomeCTA2 />
