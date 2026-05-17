@@ -3,6 +3,7 @@
 import { useState } from "react";
 import MobileUserDropdownItem from "./MobileUserDropdownItem";
 import { logoutAction } from "@/app/actions/auth";
+import { UserDropdownItems } from "@/constants/header/UserDropdownData";
 
 export default function MobileUserDropdown({ fullName, onClose }: MobileUserDropdownProps) {
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
@@ -27,30 +28,17 @@ export default function MobileUserDropdown({ fullName, onClose }: MobileUserDrop
       </button>
 
       <div className={`flex flex-col w-full gap-2 overflow-hidden transition-all duration-300 ${isUserMenuOpen ? "max-h-[500px] opacity-100 mt-2" : "max-h-0 opacity-0"}`}>
-        <MobileUserDropdownItem
-          href="/my-courses"
-          onClick={onClose}
-          iconClass="fa-solid fa-book-open"
-          iconBgClass="bg-blue-50"
-          iconColorClass="text-edblue"
-          label="My Courses"
-        />
-        <MobileUserDropdownItem
-          href="/my-tickets"
-          onClick={onClose}
-          iconClass="fa-solid fa-ticket"
-          iconBgClass="bg-green-50"
-          iconColorClass="text-edblue"
-          label="My Tickets"
-        />
-        <MobileUserDropdownItem
-          href="/profile"
-          onClick={onClose}
-          iconClass="fa-solid fa-user"
-          iconBgClass="bg-fuchsia-50"
-          iconColorClass="text-edblue"
-          label="Personal Information"
-        />
+        {UserDropdownItems.map((item) => (
+          <MobileUserDropdownItem
+            key={item.href}
+            href={item.href}
+            onClick={onClose}
+            iconClass={item.iconClass}
+            iconBgClass={item.iconBgClass}
+            iconColorClass={item.iconColorClass}
+            label={item.label}
+          />
+        ))}
 
         <div className="mt-2 pt-4 border-t border-gray-100">
           <MobileUserDropdownItem

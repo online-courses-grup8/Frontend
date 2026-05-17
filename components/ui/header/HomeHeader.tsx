@@ -106,90 +106,94 @@ export default function HomeHeader({
         <div className="flex lg:items-center lg:gap-[30px]">
           <div className="flex lg:flex-col items-center gap-[60px] xxl:gap-[25px] xl:gap-[30px] md:gap-y-[15px]">
             {/* Search form */}
-            <form
-              onSubmit={handleSearchSubmit}
-              className="to-go-to-sidebar-in-mobile max-w-[455px] xxl:max-w-[395px] lg:max-w-[95%] lg:mx-auto border border-white/20 lg:border-black/20 rounded-[6px] overflow-hidden h-[60px] flex xl:hidden lg:flex lg:my-[10px]"
-            >
-              <div className="relative flex items-center border-r border-white/20 h-full">
-                {/* Hamburger Icon on the left */}
-                <span className="absolute left-[22px] pointer-events-none flex items-center text-white lg:text-edblue">
-                  <svg
-                    width="17"
-                    height="12"
-                    viewBox="0 0 17 12"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M0.75 1.5H16.25M0.75 6H16.25M0.75 10.5H16.25"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                </span>
-                <select
-                  name="category"
-                  id="ed-2-search-category"
-                  value={categoryVal}
-                  onChange={(e) => setCategoryVal(e.target.value)}
-                  className="bg-transparent text-white lg:text-edblue pl-[50px] pr-[35px] lg:px-[10px] focus:outline-none cursor-pointer appearance-none h-full font-kanit text-[17px] font-normal"
-                >
-                  <option
-                    value="none"
-                    className="bg-edblue text-white"
-                    data-placeholder="true"
-                  >
-                    Categories
-                  </option>
-                  {categories.map((cat) => (
-                    <option key={cat.id} value={cat.slug} className="bg-edblue text-white">
-                      {cat.name}
-                    </option>
-                  ))}
-                </select>
-                {/* Chevron Down Icon on the right */}
-                <span className="absolute right-[19px] pointer-events-none flex items-center text-white lg:text-edblue">
-                  <svg
-                    width="10"
-                    height="6"
-                    viewBox="0 0 10 6"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M1 1L5 5L9 1"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </span>
-              </div>
-              <input
-                type="text"
-                name="search"
-                id="ed-2-header-search"
-                value={searchVal}
-                onChange={(e) => setSearchVal(e.target.value)}
-                placeholder="Search courses…"
-                className="w-full bg-transparent px-[20px] text-white lg:text-black focus:outline-0 focus-visible:outline-none placeholder-white/50 lg:placeholder-black/30"
-              />
-              <button
-                type="submit"
-                className="text-white lg:text-black pr-[20px] hover:text-edyellow transition-colors"
+            {!isMobile && (
+              <form
+                onSubmit={handleSearchSubmit}
+                className="to-go-to-sidebar-in-mobile max-w-[455px] xxl:max-w-[395px] lg:max-w-[95%] lg:mx-auto border border-white/20 lg:border-black/20 rounded-[6px] overflow-hidden h-[60px] flex xl:hidden lg:flex lg:my-[10px]"
               >
-                <i className="fa-solid fa-magnifying-glass"></i>
-              </button>
-            </form>
+                <div className="relative flex items-center border-r border-white/20 h-full">
+                  {/* Hamburger Icon on the left */}
+                  <span className="absolute left-[22px] pointer-events-none flex items-center text-white lg:text-edblue">
+                    <svg
+                      width="17"
+                      height="12"
+                      viewBox="0 0 17 12"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="M0.75 1.5H16.25M0.75 6H16.25M0.75 10.5H16.25"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </span>
+                  <select
+                    name="category"
+                    id="ed-2-search-category"
+                    value={categoryVal}
+                    onChange={(e) => setCategoryVal(e.target.value)}
+                    className="bg-transparent text-white lg:text-edblue pl-[50px] pr-[35px] lg:px-[10px] focus:outline-none cursor-pointer appearance-none h-full font-kanit text-[17px] font-normal"
+                  >
+                    <option
+                      value="none"
+                      className="bg-edblue text-white"
+                      data-placeholder="true"
+                    >
+                      Categories
+                    </option>
+                    {categories.map((cat) => (
+                      <option key={cat.id} value={cat.slug} className="bg-edblue text-white">
+                        {cat.name}
+                      </option>
+                    ))}
+                  </select>
+                  {/* Chevron Down Icon on the right */}
+                  <span className="absolute right-[19px] pointer-events-none flex items-center text-white lg:text-edblue">
+                    <svg
+                      width="10"
+                      height="6"
+                      viewBox="0 0 10 6"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="M1 1L5 5L9 1"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+                </div>
+                <input
+                  type="text"
+                  name="search"
+                  id="ed-2-header-search"
+                  value={searchVal}
+                  onChange={(e) => setSearchVal(e.target.value)}
+                  placeholder="Search courses…"
+                  className="w-full bg-transparent px-[20px] text-white lg:text-black focus:outline-0 focus-visible:outline-none placeholder-white/50 lg:placeholder-black/30"
+                />
+                <button
+                  type="submit"
+                  className="text-white lg:text-black pr-[20px] hover:text-edyellow transition-colors"
+                >
+                  <i className="fa-solid fa-magnifying-glass"></i>
+                </button>
+              </form>
+            )}
 
             {/* Nav */}
-            <ul className="to-go-to-sidebar-in-mobile ed-header-nav flex lg:flex-col gap-x-[43px] xxl:gap-x-[33px] font-kanit text-[17px] font-normal">
-              {NavItems.map((item) => (
-                <NavLink key={item.label} item={item} isMobile={false} />
-              ))}
-            </ul>
+            {!isMobile && (
+              <ul className="to-go-to-sidebar-in-mobile ed-header-nav flex lg:flex-col gap-x-[43px] xxl:gap-x-[33px] font-kanit text-[17px] font-normal">
+                {NavItems.map((item) => (
+                  <NavLink key={item.label} item={item} isMobile={false} />
+                ))}
+              </ul>
+            )}
 
             {/* Right actions */}
             <div className="flex items-center gap-x-[60px] xxl:gap-x-[25px] lg:gap-x-[20px]">
@@ -227,28 +231,32 @@ export default function HomeHeader({
                 )}
               </button>
 
-              {isLoggedIn ? (
-                <UserAccountDropdown />
-              ) : (
-                <Link
-                  href="/contact"
-                  className="ed-btn to-go-to-sidebar-in-mobile lg:m-[20px]"
-                >
-                  apply now
-                </Link>
+              {!isMobile && (
+                isLoggedIn ? (
+                  <UserAccountDropdown />
+                ) : (
+                  <Link
+                    href="/login"
+                    className="ed-btn to-go-to-sidebar-in-mobile lg:m-[20px] mr-[20px]"
+                  >
+                    Login
+                  </Link>
+                )
               )}
             </div>
           </div>
 
           {/* Mobile menu button */}
-          <button
-            type="button"
-            onClick={openSidebar}
-            className="ed-mobile-menu-open-btn hidden lg:inline-block text-white text-[18px] hover:text-edyellow transition-colors"
-            aria-label="Open sidebar"
-          >
-            <i className="fa-solid fa-bars"></i>
-          </button>
+          {isMobile && (
+            <button
+              type="button"
+              onClick={openSidebar}
+              className="ed-mobile-menu-open-btn hidden lg:inline-block text-white text-[18px] hover:text-edyellow transition-colors"
+              aria-label="Open sidebar"
+            >
+              <i className="fa-solid fa-bars"></i>
+            </button>
+          )}
         </div>
       </header>
 

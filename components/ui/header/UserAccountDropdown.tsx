@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { logoutAction } from "@/app/actions/auth";
+import { UserDropdownItems } from "@/constants/header/UserDropdownData";
 
 const UserAccountDropdown = () => {
   const { data: session } = useSession();
@@ -27,26 +28,18 @@ const UserAccountDropdown = () => {
         </div>
         
         <div className="px-3 flex flex-col gap-1">
-          <Link href="/my-courses" className="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-gray-50 transition-colors group/item">
-            <span className="text-[15px] font-medium text-edblue">My Courses</span>
-            <div className="w-[34px] h-[34px] rounded-lg bg-blue-50 flex items-center justify-center">
-              <i className="fa-solid fa-book-open text-edblue text-[14px]"></i>
-            </div>
-          </Link>
-
-          <Link href="/my-tickets" className="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-gray-50 transition-colors group/item">
-            <span className="text-[15px] font-medium text-edblue">My Tickets</span>
-            <div className="w-[34px] h-[34px] rounded-lg bg-green-50 flex items-center justify-center">
-              <i className="fa-solid fa-ticket text-edblue text-[14px]"></i>
-            </div>
-          </Link>
-
-          <Link href="/profile" className="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-gray-50 transition-colors group/item">
-            <span className="text-[15px] font-medium text-edblue">Personal Information</span>
-            <div className="w-[34px] h-[34px] rounded-lg bg-fuchsia-50 flex items-center justify-center">
-              <i className="fa-solid fa-user text-edblue text-[14px]"></i>
-            </div>
-          </Link>
+          {UserDropdownItems.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-gray-50 transition-colors group/item"
+            >
+              <span className="text-[15px] font-medium text-edblue">{item.label}</span>
+              <div className={`w-[34px] h-[34px] rounded-lg ${item.iconBgClass} flex items-center justify-center`}>
+                <i className={`${item.iconClass} text-edblue text-[14px]`}></i>
+              </div>
+            </Link>
+          ))}
         </div>
 
         <div className="px-3 mt-3 pt-3 border-t border-gray-100/60">
