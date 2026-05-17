@@ -3,6 +3,7 @@
 import BottomBar from "@/components/ui/header/BottomBar";
 import MobileSidebar from "@/components/ui/header/MobileSideBar";
 import TopBar from "@/components/ui/header/TopBar";
+import HomeHeader from "@/components/ui/header/HomeHeader";
 import { useIsMobile } from "@/hooks/useMediaQuery";
 import { useIsSticky } from "@/hooks/UseScrollPosition";
 import { usePathname } from "next/navigation";
@@ -21,6 +22,19 @@ export default function Header() {
   }, []);
 
   const closeSidebar = useCallback(() => setSidebarOpen(false), []);
+
+  if (pathname === "/") {
+    return (
+      <>
+        <MobileSidebar isOpen={sidebarOpen} onClose={closeSidebar} />
+        <HomeHeader
+          isMobile={isMobile}
+          isSticky={isSticky}
+          openSidebar={openSidebar}
+        />
+      </>
+    );
+  }
 
   return (
     <>
@@ -44,3 +58,4 @@ export default function Header() {
     </>
   );
 }
+
