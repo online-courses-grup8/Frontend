@@ -1,5 +1,6 @@
 "use client";
 
+import CheckoutContainer from "@/components/common/checkout/CheckoutContainer";
 import { useCart } from "@/hooks/useCart";
 import { CheckoutCartItem } from "@/types/checkout/CheckoutInterfaces";
 import { CartItem } from "@/types/payment/CartItem";
