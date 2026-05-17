@@ -14,7 +14,7 @@ const NewsPage = () => {
       <Breadcrumb Label="News" />
       <div className="ed-event-details-content py-[120px] xl:py-[80px] md:py-[60px]">
         <div className="mx-[19.71%] xxxl:mx-[14.71%] xxl:mx-[9.71%] xl:mx-[5.71%] md:mx-[12px]">
-          <div className="grid grid-cols-3 md:grid-cols-2 xs:grid-cols-1 gap-[30px] lg:gap-[15px]">
+          <div className="grid grid-cols-3 md:grid-cols-1 xs:grid-cols-1 gap-[30px] lg:gap-[15px]">
             {loading ? (
               /* Show a fixed number of skeletons while loading (e.g., 6 or 3) */
               Array.from({ length: 6 }).map((_, index) => (
