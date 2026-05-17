@@ -26,6 +26,7 @@ export async function fetchCourses(
   page: number,
   limit: number,
   categorySlug?: string,
+  search?: string,
 ): Promise<PaginatedResponse<CourseCardProps>> {
   try {
     let url = `${API_BASE_URL}/api/v1/courses/?page=${page}&limit=${limit}`;
@@ -33,6 +34,10 @@ export async function fetchCourses(
     // If categorySlug is specified and is not "all", use the dedicated by-category endpoint
     if (categorySlug && categorySlug !== "all") {
       url = `${API_BASE_URL}/api/v1/courses/by-category/?category=${categorySlug}&page=${page}&limit=${limit}`;
+    }
+
+    if (search && search.trim()) {
+      url += `&search=${encodeURIComponent(search.trim())}`;
     }
 
     const data = await fetchJson<any>(url);
