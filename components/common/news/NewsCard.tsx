@@ -1,4 +1,5 @@
 import { NewsCardProps } from "@/types/news/NewsCardProps";
+import Link from "next/link";
 
 const NewsCard = ({
   image,
@@ -30,12 +31,12 @@ const NewsCard = ({
         {/* 3. Title - Added line-clamp and flex-grow wrapper */}
         <div className="flex-grow">
           <h5>
-            <a
-              href={link}
+            <Link
+              href="/coming-soon"
               className="font-semibold text-[24px] lg:text-[22px] sm:text-[20px] leading-[142%] hover:text-purple-600 transition-colors block line-clamp-2"
             >
               {title}
-            </a>
+            </Link>
           </h5>
         </div>
 
@@ -55,13 +56,13 @@ const NewsCard = ({
             </div>
           </div>
 
-          <a
-            href={link}
+          <Link
+            href="/coming-soon"
             className="text-purple-600 text-[18px] hover:text-black transition-colors"
             aria-label="Read more"
           >
             <i className="fa-solid fa-arrow-right"></i>
-          </a>
+          </Link>
         </div>
       </div>
     </div>
