@@ -9,6 +9,7 @@ import { useRecommendedCourses } from "@/hooks/useRecommendedCourses";
 import { fetchCategories } from "@/services/category-service";
 import { FALLBACK_CATEGORIES } from "@/constants/category-constants";
 import { Category } from "@/types/category";
+import { CategoryFilterNav } from "@/components/common/course/CategoryFilterNav";
 
 interface HomeCoursesProps {
   accessToken?: string;
@@ -63,31 +64,11 @@ const HomeCourses = ({ accessToken, isRecommended = false }: HomeCoursesProps) =
 
         {/* Filter Navigation */}
         {!isRecommended && (
-          <div className="ed-2-courses-filter-navs flex flex-wrap justify-center gap-[10px] mb-[40px] xs:mb-[30px] pb-[30px] xs:pb-[20px] border-b border-[#002147]/15 mx-[200px] lg:mx-[100px] md:mx-[12px] *:border *:border-edpurple *:rounded-[6px] *:py-[5px] *:px-[10px] *:text-edpurple *:font-medium *:text-[14px]">
-            <button
-              onClick={() => setActiveCategory("all")}
-              className={`transition-all duration-300 ${
-                activeCategory === "all"
-                  ? "bg-edpurple text-white !text-white font-semibold"
-                  : "hover:bg-edpurple hover:text-white"
-              }`}
-            >
-              All
-            </button>
-            {categories.map((category) => (
-              <button
-                key={category.id}
-                onClick={() => setActiveCategory(category.slug)}
-                className={`transition-all duration-300 ${
-                  activeCategory === category.slug
-                    ? "bg-edpurple text-white !text-white font-semibold"
-                    : "hover:bg-edpurple hover:text-white"
-                }`}
-              >
-                {category.name}
-              </button>
-            ))}
-          </div>
+          <CategoryFilterNav
+            categories={categories}
+            activeCategory={activeCategory}
+            onCategoryChange={setActiveCategory}
+          />
         )}
 
         {/* course cards */}
