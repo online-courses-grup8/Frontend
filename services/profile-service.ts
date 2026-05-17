@@ -1,6 +1,13 @@
 import { extractErrorMessage } from "@/lib/error-utils";
 import { mapToUserProfile } from "@/lib/mappers/ProfileMapper";
 import { UserProfile } from "@/types/profile/UserProfile";
+import { adaptRawResponse as adaptCoursesResponse } from "@/lib/mappers/CourseMapper";
+import { adaptRawResponse as adaptTeachersResponse } from "@/lib/mappers/TeacherMapper";
+import { PaginatedResponse } from "@/types/PaginationProps";
+import { CourseCardProps } from "@/types/course/CourseCardProps";
+import { TeacherCardProps } from "@/types/teacher/TeacherCardProps";
+import { EventCardProps } from "@/types/event/EventCard";
+
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -70,7 +77,7 @@ export async function updateProfile(
   try {
     const requestUrl = `${API_BASE_URL}/api/v1/profile/update/`;
     const headers = authHeaders(accessToken);
-    
+
     // Safely prepare the payload for logging so we don't flood the terminal with a giant Base64 string
     const logPayload = { ...payload };
     if (logPayload.profile_image) {
@@ -94,7 +101,7 @@ export async function updateProfile(
     console.log(`[updateProfile] HTTP Status: ${response.status} ${response.statusText}`);
 
     const responseText = await response.text();
-    
+
     let result: any = null;
     try {
       result = responseText ? JSON.parse(responseText) : {};
@@ -217,3 +224,149 @@ export async function deleteAccount(
     };
   }
 }
+
+// ─── Personalized Dashboard API Calls ──────────────────────────────────────────
+
+const EMPTY_COURSES: PaginatedResponse<CourseCardProps> = {
+  results: [],
+  totalPages: 0,
+  currentPage: 1,
+  totalItems: 0,
+};
+
+const EMPTY_TEACHERS: PaginatedResponse<TeacherCardProps> = {
+  results: [],
+  totalPages: 0,
+  currentPage: 1,
+  totalItems: 0,
+};
+
+const EMPTY_EVENTS: PaginatedResponse<EventCardProps> = {
+  results: [],
+  totalPages: 0,
+  currentPage: 1,
+  totalItems: 0,
+};
+
+/**
+ * GET /api/v1/profile/my-events/
+ * Fetches events associated with the authenticated user.
+ */
+export async function getMyEvents(
+  accessToken: string,
+  page: number = 1,
+  limit: number = 6
+): Promise<PaginatedResponse<EventCardProps>> {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/api/v1/profile/my-events/?page=${page}&limit=${limit}`,
+      {
+        method: "GET",
+        headers: authHeaders(accessToken),
+        cache: "no-store",
+      }
+    );
+
+    if (!response.ok) {
+      console.error(`[getMyEvents] HTTP ${response.status}`);
+      return { ...EMPTY_EVENTS, currentPage: page };
+    }
+
+    const data = await response.json();
+    const payload = data?.payload || {};
+    const resultsData = Array.isArray(payload) ? payload : (payload.results || []);
+    console.log("my events: ", resultsData);
+
+    const results = resultsData.map((apiData: any): EventCardProps => {
+      const eventObj = apiData.event || {};
+      return {
+        slug: eventObj.slug || "",
+        year: eventObj.year || "",
+        day: eventObj.day || "",
+        month: eventObj.month || "",
+        title: eventObj.title || "",
+        link: `/events/${eventObj.slug || ""}`,
+        timeRange: eventObj.timeRange || "",
+        description: eventObj.description || eventObj.location || "Registered Event",
+      };
+    });
+
+    const totalItems = typeof payload.count === "number" ? payload.count : results.length;
+    const totalPages = Math.ceil(totalItems / limit);
+
+    return {
+      results,
+      totalItems,
+      totalPages,
+      currentPage: page,
+    };
+  } catch (error) {
+    console.error("[getMyEvents]", error);
+    return { ...EMPTY_EVENTS, currentPage: page };
+  }
+}
+
+/**
+ * GET /api/v1/profile/recommended-courses/
+ * Fetches recommended courses for the authenticated user.
+ */
+export async function getRecommendedCourses(
+  accessToken: string,
+  page: number = 1,
+  limit: number = 6
+): Promise<PaginatedResponse<CourseCardProps>> {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/api/v1/profile/recommended-courses/?page=${page}&limit=${limit}`,
+      {
+        method: "GET",
+        headers: authHeaders(accessToken),
+        cache: "no-store",
+      }
+    );
+
+    if (!response.ok) {
+      console.error(`[getRecommendedCourses] HTTP ${response.status}`);
+      return { ...EMPTY_COURSES, currentPage: page };
+    }
+
+    const data = await response.json();
+    return adaptCoursesResponse(data, limit, page);
+  } catch (error) {
+    console.error("[getRecommendedCourses]", error);
+    return { ...EMPTY_COURSES, currentPage: page };
+  }
+}
+
+/**
+ * GET /api/v1/profile/my-instructors/
+ * Fetches instructors for the authenticated user.
+ */
+export async function getMyInstructors(
+  accessToken: string,
+  page: number = 1,
+  limit: number = 6
+): Promise<PaginatedResponse<TeacherCardProps>> {
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/api/v1/profile/my-instructors/?page=${page}&limit=${limit}`,
+      {
+        method: "GET",
+        headers: authHeaders(accessToken),
+        cache: "no-store",
+      }
+    );
+
+    if (!response.ok) {
+      console.error(`[getMyInstructors] HTTP ${response.status}`);
+      return { ...EMPTY_TEACHERS, currentPage: page };
+    }
+
+    const data = await response.json();
+    return adaptTeachersResponse(data, limit, page);
+  } catch (error) {
+    console.error("[getMyInstructors]", error);
+    return { ...EMPTY_TEACHERS, currentPage: page };
+  }
+}
+
