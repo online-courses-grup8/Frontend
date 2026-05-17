@@ -57,6 +57,13 @@ export function useEditProfile(
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    // Only allow JPEG/JPG format
+    if (file.type !== "image/jpeg" && file.type !== "image/jpg") {
+      toast.error("Only JPG/JPEG files are allowed.");
+      return;
+    }
+
     const reader = new FileReader();
     reader.onload = (ev) => {
       const result = ev.target?.result as string;

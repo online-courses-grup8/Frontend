@@ -68,18 +68,51 @@ export async function updateProfile(
   accessToken: string,
 ): Promise<{ success: boolean; message: string; data?: any }> {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/v1/profile/update/`, {
+    const requestUrl = `${API_BASE_URL}/api/v1/profile/update/`;
+    const headers = authHeaders(accessToken);
+    
+    // Safely prepare the payload for logging so we don't flood the terminal with a giant Base64 string
+    const logPayload = { ...payload };
+    if (logPayload.profile_image) {
+      logPayload.profile_image = `${logPayload.profile_image.substring(0, 60)}... [TRUNCATED BASE64, total length: ${logPayload.profile_image.length}]`;
+    }
+
+    console.log("[updateProfile] >>> SENDING REQUEST TO BACKEND >>>");
+    console.log("[updateProfile] URL:", requestUrl);
+    console.log("[updateProfile] Headers:", {
+      ...headers,
+      Authorization: `Bearer ${accessToken.substring(0, 15)}... [TRUNCATED]`
+    });
+    console.log("[updateProfile] Payload:", logPayload);
+
+    const response = await fetch(requestUrl, {
       method: "PATCH",
-      headers: authHeaders(accessToken),
+      headers,
       body: JSON.stringify(payload),
     });
 
-    const result = await response.json();
+    console.log(`[updateProfile] HTTP Status: ${response.status} ${response.statusText}`);
 
-    if (!response.ok) {
+    const responseText = await response.text();
+    
+    let result: any = null;
+    try {
+      result = responseText ? JSON.parse(responseText) : {};
+    } catch (parseError) {
+      console.error("[updateProfile] Failed to parse JSON response:", parseError);
+      console.error("[updateProfile] Raw response was:", responseText);
       return {
         success: false,
-        message: extractErrorMessage(result) || "Update failed",
+        message: `Server returned status ${response.status}: ${response.statusText || "Error"}`,
+        data: { rawResponse: responseText, status: response.status },
+      };
+    }
+
+    if (!response.ok) {
+      console.warn("[updateProfile] Backend returned error status:", response.status, result);
+      return {
+        success: false,
+        message: extractErrorMessage(result) || `Update failed (Status ${response.status})`,
         data: result,
       };
     }
@@ -90,10 +123,10 @@ export async function updateProfile(
       data: result,
     };
   } catch (error) {
-    console.error("[updateProfile]", error);
+    console.error("[updateProfile] Network exception / request failed:", error);
     return {
       success: false,
-      message: "A network error occurred.",
+      message: error instanceof Error ? error.message : "A network error occurred.",
     };
   }
 }
