@@ -12,9 +12,30 @@ import {
   getCurriculumData,
   getInstructorData,
 } from "@/services/course-detail-service";
+import type { Metadata } from "next";
 import { getAssetPath } from "@/lib/assets";
+
 interface DetailProps {
   params: Promise<{ slug: string }>;
+}
+
+export async function generateMetadata({ params }: DetailProps): Promise<Metadata> {
+  const { slug } = await params;
+  try {
+    const { overview } = await getCourseData(slug);
+    const plainDesc = Array.isArray(overview.description)
+      ? overview.description.join(" ")
+      : overview.description;
+    return {
+      title: overview.title,
+      description: plainDesc || `Learn more about the "${overview.title}" course on Edutics.`,
+    };
+  } catch (error) {
+    return {
+      title: "Course Details",
+      description: "Learn more about this course on Edutics.",
+    };
+  }
 }
 
 export default async function CourseDetails({ params }: DetailProps) {

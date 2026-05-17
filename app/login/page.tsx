@@ -1,4 +1,11 @@
 import LoginForm from "@/components/common/login/LoginForm";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Login",
+  description: "Sign in to your Edutics account to access your courses, tickets, and profile.",
+};
+
 
 export default function LoginPage() {
   return (
