@@ -25,7 +25,7 @@ const EventCard = (event: EventCardProps) => {
           </Link>
         </h5>
         <h6 className="text-edpurple font-medium">{event.timeRange}</h6>
-        <p className="border-t border-[#002147]/20 pt-[17px] mt-[10px]">
+        <p className="border-t border-[#002147]/20 pt-[17px] mt-[10px] line-clamp-2">
           {event.description}
         </p>
       </div>
