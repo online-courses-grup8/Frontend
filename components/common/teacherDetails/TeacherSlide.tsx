@@ -1,11 +1,9 @@
 "use client";
-import React from "react";
-import Image from "next/image";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Autoplay, Pagination, Navigation } from "swiper/modules";
-import { getAssetPath } from "@/lib/assets";
-import { TeacherCardProps } from "@/types/teacher/TeacherCardProps";
 import TeacherCard from "@/components/ui/teacher/TeacherCard";
+import { TeacherCardProps } from "@/types/teacher/TeacherCardProps";
+import React from "react";
+import { Autoplay, Navigation, Pagination } from "swiper/modules";
+import { Swiper, SwiperSlide } from "swiper/react";
 
 interface TeacherSliderProps {
   teachers: TeacherCardProps[];
@@ -13,7 +11,6 @@ interface TeacherSliderProps {
 
 const TeacherSlider: React.FC<TeacherSliderProps> = ({ teachers }) => {
   if (!teachers || teachers.length === 0) return null;
-
   return (
     <section className="py-20">
       <div className="container mx-auto px-4">

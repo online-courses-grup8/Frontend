@@ -8,3 +8,14 @@ export interface EventCardProps {
   timeRange: string; // e.g., "11:00 - 13:30"
   description: string;
 }
+
+export interface UpcomingEventProps {
+  id: number;
+  title: string;
+  slug: string;
+  description: string;
+  image: string | null;
+  category: any;
+  timeRange: string;
+}
+
