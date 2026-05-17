@@ -12,6 +12,7 @@ const PROTECTED_ROUTES = [
   "/my-courses",
   "/checkout",
   "/my-tickets",
+  "/my-home",
 ];
 
 /**
