@@ -127,7 +127,7 @@ export default function EditProfileForm({ onSuccess, profile }: EditProfileFormP
                 : "Choose a photo"}
             </span>
           </button>
-          <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
+          <input ref={fileInputRef} type="file" accept="image/jpeg, image/jpg" className="hidden" onChange={handleFileChange} />
         </Field>
 
         <button

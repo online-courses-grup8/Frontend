@@ -13,9 +13,9 @@ const HomeAbout = () => {
               <Image
                 src={getAssetPath("img", "about-2-image-1.png")}
                 alt="About Image"
-                width={400}
-                height={400} // Assuming approximate aspect ratio
-                className="border-[12px] border-white rounded-full w-auto h-auto"
+                width={436}
+                height={436} // Assuming approximate aspect ratio
+                className="border-[12px] border-white rounded-full "
               />
 
               {/* video btn */}

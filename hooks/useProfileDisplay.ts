@@ -10,12 +10,14 @@ export function useProfileDisplay(initialProfile: UserProfile) {
     firstName?: string;
     lastName?: string;
     phoneNumber?: string;
+    profileImage?: string | null;
   }) => {
     setProfile((prev) => ({
       ...prev,
       ...(patch.firstName !== undefined && { firstName: patch.firstName }),
       ...(patch.lastName !== undefined && { lastName: patch.lastName }),
       ...(patch.phoneNumber !== undefined && { phoneNumber: patch.phoneNumber }),
+      ...(patch.profileImage !== undefined && { profileImage: patch.profileImage }),
     }));
   };
 

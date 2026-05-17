@@ -8,4 +8,5 @@ export interface CourseDetailsTabsProps {
   instructorData: InstructorData;
   curriculumData: CurriculumData;
   CourseOverviewData: CourseOverViewProps;
+  slug: string;
 }

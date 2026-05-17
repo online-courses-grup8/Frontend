@@ -14,6 +14,7 @@ export default function CourseDetailsTabs({
   instructorData,
   curriculumData,
   CourseOverviewData,
+  slug,
 }: CourseDetailsTabsProps) {
   const [activeTab, setActiveTab] = useState("overview");
   return (
@@ -44,7 +45,7 @@ export default function CourseDetailsTabs({
         <InstructorTab data={instructorData} activeTab={activeTab} />
 
         {/* Tab 04 - Reviews */}
-        <ReviewTab data={reviewData} activeTab={activeTab} />
+        <ReviewTab data={reviewData} activeTab={activeTab} slug={slug} />
       </div>
     </div>
   );

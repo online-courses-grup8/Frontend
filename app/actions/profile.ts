@@ -60,6 +60,7 @@ export async function updateProfileAction(
     const result = await updateProfileService(payload, accessToken);
 
     if (!result.success) {
+      console.warn("[updateProfileAction] Update failed. Result data:", result);
       const fieldErrors = extractFieldErrors(result.data);
       if (fieldErrors) {
         return {
@@ -84,9 +85,9 @@ export async function updateProfileAction(
       profileImage,
     };
   } catch (err: any) {
-    console.error("[updateProfileAction]", err);
+    console.error("[updateProfileAction] Exception in profile update action:", err);
     return {
-      message: "An unexpected error occurred.",
+      message: err instanceof Error ? err.message : "An unexpected error occurred.",
       timestamp: Date.now(),
     };
   }
