@@ -13,8 +13,8 @@ export function useProfileDisplay(initialProfile: UserProfile) {
   }) => {
     setProfile((prev) => ({
       ...prev,
-      ...(patch.firstName   !== undefined && { firstName:   patch.firstName }),
-      ...(patch.lastName    !== undefined && { lastName:    patch.lastName }),
+      ...(patch.firstName !== undefined && { firstName: patch.firstName }),
+      ...(patch.lastName !== undefined && { lastName: patch.lastName }),
       ...(patch.phoneNumber !== undefined && { phoneNumber: patch.phoneNumber }),
     }));
   };
