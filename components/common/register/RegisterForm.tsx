@@ -21,13 +21,14 @@ export default function RegisterForm() {
   // ── Local UI-only state (not sent via server action, handled separately) ──
   const fileRef = useRef<HTMLInputElement>(null);
   const [avatar, setAvatar] = useState<string | null>(null);
+  const [avatarBase64, setAvatarBase64] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   // Mirror password value just for the strength meter (read-only, no onChange needed for submission)
   const [pwValue, setPwValue] = useState("");
   const [confirmValue, setConfirmValue] = useState("");
   const [phoneValue, setPhoneValue] = useState("");
-
+  console.log(fileRef)
   const formatPhoneNumber = (val: string) => {
     const digits = val.replace(/\D/g, "");
     const limited = digits.slice(0, 11);
@@ -58,7 +59,14 @@ export default function RegisterForm() {
 
   function handleAvatar(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
-    if (file) setAvatar(URL.createObjectURL(file));
+    if (!file) return;
+    setAvatar(URL.createObjectURL(file));
+
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      setAvatarBase64(ev.target?.result as string);
+    };
+    reader.readAsDataURL(file);
   }
 
   const router = useRouter();
@@ -88,8 +96,9 @@ export default function RegisterForm() {
         </p>
       )}
 
-      {/* Avatar picker — purely client-side, not submitted via name attr */}
+      {/* Avatar picker — submits as Base64 string via hidden input */}
       <div className="flex flex-col items-center gap-2">
+        <input type="hidden" name="avatar" value={avatarBase64} />
         <button
           type="button"
           onClick={() => fileRef.current?.click()}
