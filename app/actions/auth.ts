@@ -112,6 +112,7 @@ export async function registerAction(
   const phoneNumber = (formData.get("phoneNumber") as string) ?? "";
   const password = (formData.get("password") as string) ?? "";
   const confirm = (formData.get("confirm") as string) ?? "";
+  const avatar = (formData.get("avatar") as string) ?? "";
 
   // 1. Client-style validation on the server
   const errors = validateRegisterForm({
@@ -132,7 +133,15 @@ export async function registerAction(
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(
-        mapRegisterData({ firstName, lastName, email, phoneNumber, password, confirm }),
+        mapRegisterData({
+          firstName,
+          lastName,
+          email,
+          phoneNumber,
+          password,
+          confirm,
+          profileImage: avatar,
+        }),
       ),
     });
     const data = await res.json().catch(() => null);
