@@ -1,13 +1,13 @@
 "use client";
-import Link from "next/link";
-import Image from "next/image";
-import { NavItems } from "@/constants/header/BottomBarData";
-import { getAssetPath } from "@/lib/assets";
-import NavLink from "./NavLink";
-import { useState } from "react";
 import CartDrawer from "@/components/common/payment/PaymentSideBar";
+import { NavItems } from "@/constants/header/BottomBarData";
 import { useCart } from "@/hooks/useCart";
+import { getAssetPath } from "@/lib/assets";
 import { useSession } from "next-auth/react";
+import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
+import NavLink from "./NavLink";
 import UserAccountDropdown from "./UserAccountDropdown";
 
 const BottomBar = ({
@@ -22,7 +22,7 @@ const BottomBar = ({
   const { items, refreshCart } = useCart();
   const { data: session, status } = useSession();
   const isLoggedIn = status === "authenticated" && !!session?.user;
-
+  console.log(items);
   return (
     <>
       <div
@@ -100,15 +100,14 @@ const BottomBar = ({
                 )}
               </button>
 
-              {!isMobile && (
-                isLoggedIn ? (
+              {!isMobile &&
+                (isLoggedIn ? (
                   <UserAccountDropdown />
                 ) : (
                   <Link href="/contact" className="ed-btn">
                     Apply Now
                   </Link>
-                )
-              )}
+                ))}
             </div>
           </div>
 
@@ -128,8 +127,9 @@ const BottomBar = ({
 
       {/* Search Bar Dropdown */}
       <div
-        className={`overflow-hidden transition-all duration-300 bg-white border-t border-gray-100 ${searchOpen ? "max-h-[80px] opacity-100" : "max-h-0 opacity-0"
-          }`}
+        className={`overflow-hidden transition-all duration-300 bg-white border-t border-gray-100 ${
+          searchOpen ? "max-h-[80px] opacity-100" : "max-h-0 opacity-0"
+        }`}
       >
         <form
           className="flex items-center gap-3 px-8 py-4"
@@ -145,15 +145,9 @@ const BottomBar = ({
           </button>
         </form>
       </div>
-      <CartDrawer
-        items={items}
-        isOpen={isCartOpen}
-        setIsOpen={setIsCartOpen}
-      />
+      <CartDrawer items={items} isOpen={isCartOpen} setIsOpen={setIsCartOpen} />
     </>
   );
 };
 
-
 export default BottomBar;
-
