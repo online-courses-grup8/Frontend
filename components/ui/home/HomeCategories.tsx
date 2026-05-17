@@ -5,9 +5,8 @@ import { HomeCategoryCard } from "./HomeCategoryCard";
 const HomeCategories = async () => {
   // Fetch dynamic categories directly on the server (RSC advantage)
   const apiCategories = await fetchCategories();
-  
-  // Use API categories if available; otherwise gracefully degrade to fallback cards
-  const categories = apiCategories.length > 0 ? apiCategories : FALLBACK_CATEGORIES;
+
+  const categories = apiCategories.length > 0 ? apiCategories.slice(0, 4) : FALLBACK_CATEGORIES;
 
   return (
     <div className="ed-2-categories -mt-[98px] relative z-[2]">
