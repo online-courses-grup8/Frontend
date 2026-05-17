@@ -4,9 +4,7 @@ import Link from "next/link";
 
 const HomeAbout = () => {
   return (
-    <section
-      className="ed-2-about bg-edoffwhite py-[120px] xl:py-[80px] md:py-[60px] relative z-[1] before:content-[''] before:absolute before:inset-0 before:-z-[1] before:bg-[url('https://bsonlinecourse.blob.core.windows.net/media/assets/img/about-us-bg.png')] before:opacity-[5%] before:bg-no-repeat before:bg-cover before:bg-center before:mix-blend-multiply"
-    >
+    <section className="ed-2-about bg-edoffwhite py-[120px] xl:py-[80px] md:py-[60px] relative z-[1] before:content-[''] before:absolute before:inset-0 before:-z-[1] before:bg-[url('https://bsonlinecourse.blob.core.windows.net/media/assets/img/about-us-bg.png')] before:opacity-[5%] before:bg-no-repeat before:bg-cover before:bg-center before:mix-blend-multiply">
       <div className="mx-[19.7%] xxxl:mx-[14.7%] xxl:mx-[9.7%] xl:mx-[3.2%] md:mx-[15px]">
         <div className="flex md:flex-col gap-x-[75px] gap-y-[30px]">
           {/* left */}
@@ -42,14 +40,14 @@ const HomeAbout = () => {
               <div>
                 <Image
                   src={getAssetPath("img", "about-2-img-vector.svg")}
-                  alt="vector"
+                  alt="about-2-img-vector.svg"
                   width={50}
                   height={50}
                   className="absolute pointer-events-none top-[60px] right-[65px] -z-[1]"
                 />
                 <Image
                   src={getAssetPath("img", "about-2-img-vector-2.svg")}
-                  alt="vector"
+                  alt="about-2-img-vector-2.svg"
                   width={50}
                   height={50}
                   className="absolute pointer-events-none -bottom-[30px] right-0 -z-[1] md:hidden"
