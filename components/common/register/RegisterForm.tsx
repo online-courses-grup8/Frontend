@@ -60,6 +60,13 @@ export default function RegisterForm() {
   function handleAvatar(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    // Only allow JPEG/JPG format
+    if (file.type !== "image/jpeg" && file.type !== "image/jpg") {
+      toast.error("Only JPG/JPEG files are allowed.");
+      return;
+    }
+
     setAvatar(URL.createObjectURL(file));
 
     const reader = new FileReader();
@@ -121,7 +128,7 @@ export default function RegisterForm() {
         <input
           ref={fileRef}
           type="file"
-          accept="image/*"
+          accept="image/jpeg, image/jpg"
           onChange={handleAvatar}
           className="hidden"
         />

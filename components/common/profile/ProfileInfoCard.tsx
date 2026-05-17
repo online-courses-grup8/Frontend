@@ -1,3 +1,5 @@
+"use client";
+
 import { getAssetPath } from "@/lib/assets";
 import { formatPhoneNumber } from "@/lib/mappers/ProfileMapper";
 import { UserProfile } from "@/types/profile/UserProfile";
@@ -50,9 +52,14 @@ export default function ProfileInfoCard({ profile }: ProfileInfoCardProps) {
   const initials =
     `${firstName?.[0] ?? ""}${lastName?.[0] ?? ""}`.toUpperCase();
   const fullName = `${firstName} ${lastName}`.trim();
+  console.log(profileImage, "PROFILE IMAGE NAME");
 
-  const avatarSrc = profileImage ? getAssetPath("img", profileImage) : null;
-
+  const avatarSrc = profileImage
+    ? (profileImage.startsWith("data:") || profileImage.startsWith("http")
+      ? profileImage
+      : getAssetPath("profile", profileImage))
+    : null;
+  console.log(avatarSrc, "PROFILE PATH");
   return (
     <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100">
       {/* Avatar + name row */}
