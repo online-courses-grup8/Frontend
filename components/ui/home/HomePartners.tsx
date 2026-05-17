@@ -1,10 +1,10 @@
 "use client";
 
+import { partners } from "@/constants/partner-constants";
 import { getAssetPath } from "@/lib/assets";
 import Image from "next/image";
 import { Autoplay } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { partners } from "@/constants/partner-constants";
 
 const HomePartners = () => {
   return (
@@ -35,9 +35,9 @@ const HomePartners = () => {
               <Image
                 src={getAssetPath("img", partner)}
                 alt="Partner Logo"
-                width={150}
-                height={50}
-                className="w-auto h-auto object-contain opacity-50 hover:opacity-100 transition-opacity duration-300"
+                width={80}
+                height={75}
+                className=" object-contain opacity-50 hover:opacity-100 transition-opacity duration-300"
               />
             </SwiperSlide>
           ))}
