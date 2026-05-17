@@ -5,7 +5,12 @@ import { useEditProfile } from "@/hooks/useEditProfile";
 import { UserProfile } from "@/types/profile/UserProfile";
 
 interface EditProfileFormProps {
-  onSuccess: (patch: { firstName?: string; lastName?: string; phoneNumber?: string }) => void;
+  onSuccess: (patch: {
+    firstName?: string;
+    lastName?: string;
+    phoneNumber?: string;
+    profileImage?: string;
+  }) => void;
   profile: UserProfile;
 }
 
@@ -37,6 +42,7 @@ export default function EditProfileForm({ onSuccess, profile }: EditProfileFormP
     setField,
     avatarPreview,
     avatarBase64,
+    avatarChanged,
     errors,
     errorMessage,
     isSuccess,
@@ -57,9 +63,9 @@ export default function EditProfileForm({ onSuccess, profile }: EditProfileFormP
       <form action={formAction} className="space-y-4">
         {/* Controlled values sent as FormData to the Server Action */}
         <input type="hidden" name="firstName" value={fields.firstName} />
-        <input type="hidden" name="lastName"  value={fields.lastName} />
-        <input type="hidden" name="phone"     value={fields.phoneNumber} />
-        <input type="hidden" name="avatar"    value={avatarBase64} />
+        <input type="hidden" name="lastName" value={fields.lastName} />
+        <input type="hidden" name="phone" value={fields.phoneNumber} />
+        <input type="hidden" name="avatar" value={avatarBase64} />
 
         {errorMessage && !isSuccess && (
           <div className="rounded-xl px-4 py-2.5 text-sm border bg-red-50 border-red-200 text-red-600">
@@ -113,7 +119,13 @@ export default function EditProfileForm({ onSuccess, profile }: EditProfileFormP
             ) : (
               <i className="fa-solid fa-cloud-arrow-up text-edpurple" />
             )}
-            <span>{avatarPreview ? "Photo selected — change" : "Choose a photo"}</span>
+            <span>
+              {avatarChanged
+                ? "Photo selected — change"
+                : avatarPreview
+                ? "Change photo"
+                : "Choose a photo"}
+            </span>
           </button>
           <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileChange} />
         </Field>

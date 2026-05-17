@@ -1,7 +1,6 @@
-import React from "react";
-import { UserProfile } from "@/types/profile/UserProfile";
 import { getAssetPath } from "@/lib/assets";
 import { formatPhoneNumber } from "@/lib/mappers/ProfileMapper";
+import { UserProfile } from "@/types/profile/UserProfile";
 
 interface StatTileProps {
   label: string;
@@ -48,13 +47,11 @@ export default function ProfileInfoCard({ profile }: ProfileInfoCardProps) {
     paymentCount,
   } = profile;
 
-  const initials = `${firstName?.[0] ?? ""}${lastName?.[0] ?? ""}`.toUpperCase();
+  const initials =
+    `${firstName?.[0] ?? ""}${lastName?.[0] ?? ""}`.toUpperCase();
   const fullName = `${firstName} ${lastName}`.trim();
 
-  const avatarSrc =
-    profileImage && profileImage !== "anonymous.jpeg"
-      ? getAssetPath("img", profileImage)
-      : null;
+  const avatarSrc = profileImage ? getAssetPath("img", profileImage) : null;
 
   return (
     <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100">
@@ -63,11 +60,7 @@ export default function ProfileInfoCard({ profile }: ProfileInfoCardProps) {
         <div className="relative shrink-0">
           <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-edpurple to-edblue flex items-center justify-center text-white text-xl font-bold overflow-hidden shadow-md">
             {avatarSrc ? (
-              <img
-                src={avatarSrc}
-                alt={fullName}
-                className="w-full h-full object-cover"
-              />
+              <img src={avatarSrc} alt={fullName} />
             ) : (
               initials || "?"
             )}
