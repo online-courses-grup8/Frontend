@@ -6,7 +6,12 @@ import { getAssetPath } from "@/lib/assets";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { fetchCategories } from "@/services/category-service";
+import { fetchCourses } from "@/services/course-service";
+import { FALLBACK_CATEGORIES } from "@/constants/category-constants";
+import { Category } from "@/types/category";
 import NavLink from "./NavLink";
 import UserAccountDropdown from "./UserAccountDropdown";
 
@@ -21,6 +26,7 @@ export default function HomeHeader({
   isSticky,
   openSidebar,
 }: HomeHeaderProps) {
+  const router = useRouter();
   const logoLight = getAssetPath("img", "logo-light.png");
   const [isCartOpen, setIsCartOpen] = useState(false);
   const { items } = useCart();
@@ -29,13 +35,53 @@ export default function HomeHeader({
 
   const [searchVal, setSearchVal] = useState("");
   const [categoryVal, setCategoryVal] = useState("none");
+  const [categories, setCategories] = useState<Category[]>([]);
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
+  // Load real categories dynamically on mount
+  useEffect(() => {
+    const loadCategories = async () => {
+      try {
+        const data = await fetchCategories();
+        setCategories(data.length > 0 ? data : FALLBACK_CATEGORIES);
+      } catch (error) {
+        console.error("[HomeHeader] Failed to load categories:", error);
+        setCategories(FALLBACK_CATEGORIES);
+      }
+    };
+    loadCategories();
+  }, []);
+
+  const handleSearchSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const params = new URLSearchParams();
-    if (searchVal.trim()) params.append("search", searchVal.trim());
-    if (categoryVal !== "none") params.append("category", categoryVal);
-    window.location.href = `/courses/${params.toString()}`;
+    if (!searchVal.trim()) return;
+
+    try {
+      // Fetch all courses (using a high limit like 100 to get everything)
+      const data = await fetchCourses(1, 100, categoryVal !== "none" ? categoryVal : undefined);
+      const query = searchVal.toLowerCase().trim();
+
+      // Find a course that matches the query in its title
+      const matchedCourse = data.results.find((c) =>
+        c.title.toLowerCase().includes(query)
+      );
+
+      if (matchedCourse) {
+        // Redirect directly to the course detail page (e.g. /courses/sql-veri-tabani-temelleri)
+        router.push(`/courses/${matchedCourse.slug}`);
+      } else {
+        // Fallback: Go to listing page with search query to show empty state/no match info
+        const params = new URLSearchParams();
+        params.append("search", searchVal.trim());
+        if (categoryVal !== "none") params.append("category", categoryVal);
+        router.push(`/courses?${params.toString()}`);
+      }
+    } catch (error) {
+      console.error("[HomeHeader] Search redirect failed:", error);
+      const params = new URLSearchParams();
+      params.append("search", searchVal.trim());
+      if (categoryVal !== "none") params.append("category", categoryVal);
+      router.push(`/courses?${params.toString()}`);
+    }
   };
 
   return (
@@ -96,18 +142,11 @@ export default function HomeHeader({
                   >
                     Categories
                   </option>
-                  <option value="UI/UX Desgin" className="bg-edblue text-white">
-                    UI/UX Design
-                  </option>
-                  <option value="Web Development" className="bg-edblue text-white">
-                    Web Development
-                  </option>
-                  <option value="Video Editing" className="bg-edblue text-white">
-                    Video Editing
-                  </option>
-                  <option value="Content Writing" className="bg-edblue text-white">
-                    Content Writing
-                  </option>
+                  {categories.map((cat) => (
+                    <option key={cat.id} value={cat.slug} className="bg-edblue text-white">
+                      {cat.name}
+                    </option>
+                  ))}
                 </select>
                 {/* Chevron Down Icon on the right */}
                 <span className="absolute right-[19px] pointer-events-none flex items-center text-white lg:text-edblue">

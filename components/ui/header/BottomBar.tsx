@@ -7,6 +7,8 @@ import { useSession } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { fetchCourses } from "@/services/course-service";
 import NavLink from "./NavLink";
 import UserAccountDropdown from "./UserAccountDropdown";
 
@@ -17,12 +19,41 @@ const BottomBar = ({
   setSearchOpen,
   isSticky,
 }: BottomBarProps) => {
+  const router = useRouter();
   const logoImg = getAssetPath("img", "logo.png");
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [searchVal, setSearchVal] = useState("");
   const { items, refreshCart } = useCart();
   const { data: session, status } = useSession();
   const isLoggedIn = status === "authenticated" && !!session?.user;
-  console.log(items);
+
+  const handleSearchSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!searchVal.trim()) return;
+
+    try {
+      const data = await fetchCourses(1, 100);
+      const query = searchVal.toLowerCase().trim();
+
+      // Find a course that matches the query in its title
+      const matchedCourse = data.results.find((c) =>
+        c.title.toLowerCase().includes(query)
+      );
+
+      if (matchedCourse) {
+        // Redirect directly to the course detail page (e.g. /courses/sql-veri-tabani-temelleri)
+        router.push(`/courses/${matchedCourse.slug}`);
+      } else {
+        // Fallback: Go to listing page with search query
+        router.push(`/courses?search=${encodeURIComponent(searchVal.trim())}`);
+      }
+      setSearchOpen?.(false);
+    } catch (error) {
+      console.error("[BottomBar] Search redirect failed:", error);
+      router.push(`/courses?search=${encodeURIComponent(searchVal.trim())}`);
+      setSearchOpen?.(false);
+    }
+  };
   return (
     <>
       <div
@@ -51,7 +82,10 @@ const BottomBar = ({
             {/* Right actions */}
             <div className="flex items-center gap-x-[60px] xxs:gap-[30px]">
               {/* Search Toggle */}
-              <button className="ed-search-opener-btn group">
+              <button
+                className="ed-search-opener-btn group"
+                onClick={() => setSearchOpen?.(!searchOpen)}
+              >
                 <svg
                   width="17"
                   height="17"
@@ -127,16 +161,17 @@ const BottomBar = ({
 
       {/* Search Bar Dropdown */}
       <div
-        className={`overflow-hidden transition-all duration-300 bg-white border-t border-gray-100 ${
-          searchOpen ? "max-h-[80px] opacity-100" : "max-h-0 opacity-0"
-        }`}
+        className={`overflow-hidden transition-all duration-300 bg-white border-t border-gray-100 ${searchOpen ? "max-h-[80px] opacity-100" : "max-h-0 opacity-0"
+          }`}
       >
         <form
           className="flex items-center gap-3 px-8 py-4"
-          onSubmit={(e) => e.preventDefault()}
+          onSubmit={handleSearchSubmit}
         >
           <input
             type="text"
+            value={searchVal}
+            onChange={(e) => setSearchVal(e.target.value)}
             placeholder="Search courses, teachers…"
             className="flex-1 border border-gray-200 rounded-full px-4 py-2 text-sm outline-none focus:border-edpurple transition-colors"
           />
