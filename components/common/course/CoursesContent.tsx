@@ -1,15 +1,15 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
-import Breadcrumb from "@/components/ui/Breadcrumb";
 import CourseCard from "@/components/common/course/CourseCard";
-import Pagination from "@/components/ui/Pagination";
-import { useCourses } from "@/hooks/useCourses";
 import CourseCardSkeleton from "@/components/common/course/CourseCardSkeleton";
-import { fetchCategories } from "@/services/category-service";
+import Breadcrumb from "@/components/ui/Breadcrumb";
+import Pagination from "@/components/ui/Pagination";
 import { FALLBACK_CATEGORIES } from "@/constants/category-constants";
+import { useCourses } from "@/hooks/useCourses";
+import { fetchCategories } from "@/services/category-service";
 import { Category } from "@/types/category";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 
 import { CategoryFilterNav } from "@/components/common/course/CategoryFilterNav";
 
@@ -60,7 +60,8 @@ export const CoursesContent = () => {
   };
 
   const activeCategoryName = categorySlug
-    ? categories.find((c) => c.slug === categorySlug)?.name || formatCategorySlug(categorySlug)
+    ? categories.find((c) => c.slug === categorySlug)?.name ||
+    formatCategorySlug(categorySlug)
     : undefined;
 
   let breadcrumbLabel = "Courses";
@@ -77,7 +78,6 @@ export const CoursesContent = () => {
       <Breadcrumb Label={breadcrumbLabel} />
       <div className="py-[120px] xl:py-[80px] md:py-[60px]">
         <div className="mx-[19.71%] xxxl:mx-[14.71%] xxl:mx-[9.71%] xl:mx-[5.71%] md:mx-[12px]">
-          
           {/* Category Filter Navigation */}
           <CategoryFilterNav
             categories={categories}
@@ -90,11 +90,15 @@ export const CoursesContent = () => {
           {searchQuery && (
             <div className="mb-[30px] flex items-center justify-between bg-slate-50 border border-slate-100 rounded-[12px] p-[20px] md:flex-col md:gap-3 md:text-center">
               <div>
-                <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider block mb-1">Search Results For</span>
+                <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider block mb-1">
+                  Search Results For
+                </span>
                 <h2 className="text-[20px] font-bold text-edblue font-kanit">
                   &ldquo;{searchQuery}&rdquo;
                   {activeCategoryName && (
-                    <span className="text-gray-400 font-normal text-[15px] ml-2">in {activeCategoryName}</span>
+                    <span className="text-gray-400 font-normal text-[15px] ml-2">
+                      in {activeCategoryName}
+                    </span>
                   )}
                 </h2>
               </div>
@@ -102,7 +106,9 @@ export const CoursesContent = () => {
                 onClick={() => {
                   const params = new URLSearchParams();
                   if (categorySlug) params.append("category", categorySlug);
-                  router.push(`/courses${categorySlug ? `?${params.toString()}` : ""}`);
+                  router.push(
+                    `/courses${categorySlug ? `?${params.toString()}` : ""}`,
+                  );
                 }}
                 className="flex items-center gap-2 text-xs font-semibold text-edpurple hover:text-edblue transition-colors bg-white hover:bg-slate-50 border border-slate-200 px-4 py-2 rounded-full shadow-sm"
               >
@@ -112,28 +118,30 @@ export const CoursesContent = () => {
           )}
 
           {/* Unified Grid Container */}
-          <div className="grid grid-cols-3 md:grid-cols-2 xxs:grid-cols-1 gap-[30px] lg:gap-[20px]">
-            {loading
-              ? // Render 6 Skeletons while loading
-                [...Array(6)].map((_, i) => (
-                  <CourseCardSkeleton key={`skeleton-${i}`} />
-                ))
-              : courses.length === 0 ? (
-                  <div className="col-span-3 text-center py-[60px] bg-slate-50 rounded-[20px] border border-dashed border-gray-200">
-                    <i className="fa-solid fa-magnifying-glass text-gray-300 text-5xl mb-4 block animate-bounce"></i>
-                    <h3 className="text-[20px] font-semibold text-edblue mb-1">No Courses Found</h3>
-                    <p className="text-[#808080] max-w-[400px] mx-auto text-sm">
-                      {searchQuery
-                        ? `We couldn't find any courses matching "${searchQuery}"${activeCategoryName ? ` in the ${activeCategoryName} category` : ""}. Try a different search term!`
-                        : "We couldn't find any courses in this category at the moment. Try selecting another category!"}
-                    </p>
-                  </div>
-                ) : (
-                  // Render actual courses once loaded
-                  courses.map((course) => (
-                    <CourseCard key={course.slug} {...course} />
-                  ))
-                )}
+          <div className="grid grid-cols-3 md:grid-cols-1 sm:grid-cols-1 gap-[30px] lg:gap-[20px]">
+            {loading ? (
+              // Render 6 Skeletons while loading
+              [...Array(6)].map((_, i) => (
+                <CourseCardSkeleton key={`skeleton-${i}`} />
+              ))
+            ) : courses.length === 0 ? (
+              <div className="col-span-3 text-center py-[60px] bg-slate-50 rounded-[20px] border border-dashed border-gray-200">
+                <i className="fa-solid fa-magnifying-glass text-gray-300 text-5xl mb-4 block animate-bounce"></i>
+                <h3 className="text-[20px] font-semibold text-edblue mb-1">
+                  No Courses Found
+                </h3>
+                <p className="text-[#808080] max-w-[400px] mx-auto text-sm">
+                  {searchQuery
+                    ? `We couldn't find any courses matching "${searchQuery}"${activeCategoryName ? ` in the ${activeCategoryName} category` : ""}. Try a different search term!`
+                    : "We couldn't find any courses in this category at the moment. Try selecting another category!"}
+                </p>
+              </div>
+            ) : (
+              // Render actual courses once loaded
+              courses.map((course) => (
+                <CourseCard key={course.slug} {...course} />
+              ))
+            )}
           </div>
 
           {/* Hide pagination or show a skeleton version while loading to prevent jumps */}
@@ -159,7 +167,10 @@ export const CoursesPageSkeleton = () => {
           {/* Skeleton filter buttons */}
           <div className="flex flex-wrap justify-center gap-[10px] mb-[40px] pb-[30px] border-b border-[#002147]/15">
             {[...Array(5)].map((_, i) => (
-              <div key={i} className="w-[100px] h-[36px] bg-gray-200 rounded-[6px] animate-pulse" />
+              <div
+                key={i}
+                className="w-[100px] h-[36px] bg-gray-200 rounded-[6px] animate-pulse"
+              />
             ))}
           </div>
           <div className="grid grid-cols-3 md:grid-cols-2 xxs:grid-cols-1 gap-[30px] lg:gap-[20px]">
