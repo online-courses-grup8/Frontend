@@ -15,6 +15,13 @@ export const useCourses = (initialLimit: number = 6, categorySlug?: string) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [prevCategory, setPrevCategory] = useState<string | undefined>(categorySlug);
+
+  // Derived state pattern: Reset page to 1 when category changes
+  if (categorySlug !== prevCategory) {
+    setPrevCategory(categorySlug);
+    setCurrentPage(1);
+  }
 
   useEffect(() => {
     const loadData = async () => {
