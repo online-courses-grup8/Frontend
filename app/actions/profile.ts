@@ -30,6 +30,7 @@ export interface ProfileActionState {
   message?: string;
   success?: boolean;
   timestamp?: number;
+  profileImage?: string | null;
 }
 
 
@@ -53,7 +54,7 @@ export async function updateProfileAction(
 
   // 3. Map form values to the backend payload
   const payload = mapToUpdateProfilePayload({ firstName, lastName, phone, avatar });
-
+  console.log("backend update profile request:", payload);
   try {
     const accessToken = await getAccessToken();
     const result = await updateProfileService(payload, accessToken);
@@ -67,20 +68,24 @@ export async function updateProfileAction(
           timestamp: Date.now(),
         };
       }
-      return { 
+      return {
         message: result.message || "Failed to update profile.",
         timestamp: Date.now(),
       };
     }
 
+    const updatedProfile = result.data?.payload ?? result.data;
+    const profileImage = updatedProfile?.profile_image ?? null;
+
     return {
       success: true,
       message: result.message || "Profile updated successfully!",
       timestamp: Date.now(),
+      profileImage,
     };
   } catch (err: any) {
     console.error("[updateProfileAction]", err);
-    return { 
+    return {
       message: "An unexpected error occurred.",
       timestamp: Date.now(),
     };
@@ -123,20 +128,20 @@ export async function changePasswordAction(
           timestamp: Date.now(),
         };
       }
-      return { 
+      return {
         message: result.message || "Failed to change password.",
         timestamp: Date.now(),
       };
     }
 
-    return { 
-      success: true, 
+    return {
+      success: true,
       message: result.message || "Password changed successfully!",
       timestamp: Date.now(),
     };
   } catch (err: any) {
     console.error("[changePasswordAction]", err);
-    return { 
+    return {
       message: "An unexpected error occurred.",
       timestamp: Date.now(),
     };
@@ -164,14 +169,14 @@ export async function deleteAccountAction(
           timestamp: Date.now(),
         };
       }
-      return { 
+      return {
         message: result.message || "Failed to delete account.",
         timestamp: Date.now(),
       };
     }
 
-    return { 
-      success: true, 
+    return {
+      success: true,
       message: result.message || "Account successfully deleted",
       timestamp: Date.now(),
     };

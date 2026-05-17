@@ -1,9 +1,8 @@
-import { fetchJson, REVALIDATE } from "@/lib/fetchJson";
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export async function submitNewsNotificationForm(email: string): Promise<any> {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/v1/news-notification/`, {
+    const response = await fetch(`${API_BASE_URL}/api/v1/newsletter/`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

@@ -5,16 +5,25 @@ import { toast } from "sonner";
 import { UserProfile } from "@/types/profile/UserProfile";
 import { updateProfileAction, ProfileActionState } from "@/app/actions/profile";
 import { formatPhoneNumber } from "@/lib/profile-utils";
+import { getAssetPath } from "@/lib/assets";
 
 const EMPTY: ProfileActionState = {};
 
 export function useEditProfile(
   initialProfile: UserProfile,
-  onSuccess: (patch: { firstName?: string; lastName?: string; phoneNumber?: string }) => void,
+  onSuccess: (patch: {
+    firstName?: string;
+    lastName?: string;
+    phoneNumber?: string;
+    profileImage?: string;
+  }) => void,
 ) {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [avatarPreview, setAvatarPreview] = useState("");
-  const avatarBase64Ref = useRef("");
+  const [avatarPreview, setAvatarPreview] = useState(
+    initialProfile.profileImage ? getAssetPath("img", initialProfile.profileImage) : ""
+  );
+  const [avatarBase64, setAvatarBase64] = useState("");
+  const [avatarChanged, setAvatarChanged] = useState(false);
 
   const [fields, setFields] = useState({
     firstName: initialProfile.firstName ?? "",
@@ -30,7 +39,11 @@ export function useEditProfile(
   useEffect(() => {
     if (state.success) {
       toast.success("Profile updated ✓");
-      onSuccess(fields);
+      onSuccess({
+        ...fields,
+        profileImage: state.profileImage ?? undefined,
+      });
+      setAvatarChanged(false);
     } else if (state.message && !state.errors) {
       toast.error(state.message);
     }
@@ -48,7 +61,8 @@ export function useEditProfile(
     reader.onload = (ev) => {
       const result = ev.target?.result as string;
       setAvatarPreview(result);
-      avatarBase64Ref.current = result;
+      setAvatarBase64(result);
+      setAvatarChanged(true);
     };
     reader.readAsDataURL(file);
   };
@@ -59,13 +73,14 @@ export function useEditProfile(
     fields.firstName !== (initialProfile.firstName ?? "") ||
     fields.lastName !== (initialProfile.lastName ?? "") ||
     fields.phoneNumber !== formatPhoneNumber(initialProfile.phoneNumber ?? "") ||
-    !!avatarPreview;
+    avatarChanged;
 
   return {
     fields,
     setField,
     avatarPreview,
-    avatarBase64: avatarBase64Ref.current,
+    avatarBase64,
+    avatarChanged,
     errors: state.errors,
     errorMessage: state.message,
     isSuccess: state.success,
