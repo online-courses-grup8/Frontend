@@ -16,8 +16,8 @@ import HomeStats from "@/components/ui/home/HomeStats";
 import HomeTestimonials from "@/components/ui/home/HomeTestimonials";
 
 export const metadata: Metadata = {
-  title: "My Home | Online Course Platform",
-  description: "Your personalized landing page with recommended courses, events, and instructors.",
+  title: "My Home",
+  description: "Your personalized landing page with recommended courses, events, and instructors on Edutics.",
 };
 
 export default async function MyHomePage() {

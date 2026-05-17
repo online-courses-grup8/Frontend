@@ -14,9 +14,9 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
-  title: "My Profile | Online Course Platform",
+  title: "My Profile",
   description:
-    "Update your account details, change your password, and manage your profile.",
+    "Update your account details, change your password, and manage your profile on Edutics.",
 };
 
 export default async function ProfilePage() {
