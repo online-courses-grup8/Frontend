@@ -1,11 +1,10 @@
 "use client";
 
+import FaqSkeleton from "@/components/common/FAQ/FaqSkeleton";
+import { useFaq } from "@/hooks/useFaq";
+import { getAssetPath } from "@/lib/assets";
 import Image from "next/image";
 import { useState } from "react";
-import { getAssetPath } from "@/lib/assets";
-import { useFaq } from "@/hooks/useFaq";
-import FaqSkeleton from "@/components/common/FAQ/FaqSkeleton";
-
 
 const HomeFAQ = () => {
   const { faqs: allFaqs, loading } = useFaq(0);
@@ -29,16 +28,16 @@ const HomeFAQ = () => {
               <Image
                 src={getAssetPath("img", "faq-2-img-1.jpg")}
                 alt="FAQ Image"
-                width={300}
-                height={300}
-                className="border-[8px] border-white rounded-[8px] shrink-0 w-auto h-auto"
+                width={353}
+                height={389}
+                className="border-[8px] border-white rounded-[8px] shrink-0 "
               />
               <Image
                 src={getAssetPath("img", "faq-2-img-2.jpg")}
                 alt="FAQ Image"
-                width={300}
-                height={300}
-                className="border-[8px] border-white rounded-[8px] shrink-0 -ml-[202px] lg:-ml-[272px] -mb-[140px] w-auto h-auto"
+                width={374}
+                height={390}
+                className="border-[8px] border-white rounded-[8px] shrink-0 -ml-[202px] lg:-ml-[272px] -mb-[140px] "
               />
 
               {/* vectors */}
