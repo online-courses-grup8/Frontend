@@ -16,9 +16,11 @@ import { CardPreview } from "./CardPreview";
 import { FormField } from "./FormField";
 import { MOCK_CARD_DATA } from "@/constants/checkout/mockCardData";
 import { PaymentService } from "@/services/payment-service";
+import { useCart } from "@/hooks/useCart";
 
 export function PaymentForm({ total, onBack, onSuccess }: PaymentFormProps) {
   const { data: session } = useSession();
+  const { refreshCart } = useCart();
   const [card, setCard] = useState<CardState>(MOCK_CARD_DATA);
   const [errors, setErrors] = useState<Partial<CardState>>({});
   const [loading, setLoading] = useState(false);
@@ -46,6 +48,7 @@ export function PaymentForm({ total, onBack, onSuccess }: PaymentFormProps) {
 
     setLoading(false);
     if (result.success && result.orderNumber) {
+      await refreshCart();
       onSuccess(result.orderNumber);
     }
   }

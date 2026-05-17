@@ -1,17 +1,24 @@
 "use client";
 
-import CheckoutContainer from "@/components/common/checkout/CheckoutContainer";
 import { useCart } from "@/hooks/useCart";
 import { CheckoutCartItem } from "@/types/checkout/CheckoutInterfaces";
 import { CartItem } from "@/types/payment/CartItem";
 import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 export default function CheckoutPage() {
   const { items, isLoading } = useCart();
   const router = useRouter();
+  const [initialItems, setInitialItems] = useState<CartItem[] | null>(null);
+
+  useEffect(() => {
+    if (!isLoading && items.length > 0 && !initialItems) {
+      setInitialItems(items);
+    }
+  }, [items, isLoading, initialItems]);
 
   // 1. Handle Loading State
-  if (isLoading) {
+  if (isLoading && !initialItems) {
     return (
       <div className="flex items-center justify-center min-h-[60vh] bg-gradient-to-br from-neutral-100 via-[#5b3aee33] to-neutral-100">
         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-edblue"></div>
@@ -20,7 +27,8 @@ export default function CheckoutPage() {
   }
 
   // 2. Handle Empty State
-  if (items.length === 0) {
+  const activeItems = initialItems || items;
+  if (!isLoading && activeItems.length === 0) {
     return (
       <div className="flex flex-col items-center bg-gradient-to-br from-neutral-100 via-[#5b3aee33] to-neutral-100 justify-center min-h-[60vh] gap-4">
         <h1 className="text-2xl font-bold text-edblue">Your cart is empty</h1>
@@ -35,13 +43,15 @@ export default function CheckoutPage() {
     );
   }
 
-  const checkoutItems: CheckoutCartItem[] = items.map((item: CartItem) => ({
-    id: typeof item.id === "string" ? parseInt(item.id) : item.id,
-    name: item.title,
-    price: item.price,
-    category: "Digital Access",
-    emoji: "\uD83C\uDF93",
-  }));
+  const checkoutItems: CheckoutCartItem[] = activeItems.map(
+    (item: CartItem) => ({
+      id: typeof item.id === "string" ? parseInt(item.id) : item.id,
+      name: item.title,
+      price: item.price,
+      category: "Digital Access",
+      emoji: "\uD83C\uDF93",
+    }),
+  );
 
   const handleClose = () => {
     router.push("/courses");

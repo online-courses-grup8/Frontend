@@ -1,34 +1,21 @@
 import Image from "next/image";
 import { getAssetPath } from "@/lib/assets";
+import { fetchStats } from "@/services/stats-service";
+import { STATS_ITEMS } from "@/constants/stats-constants";
 
-const stats = [
-  {
-    id: 1,
-    icon: "stat-1.png",
-    value: "25+",
-    label: "Year of experience",
-  },
-  {
-    id: 2,
-    icon: "stat-2.png",
-    value: "6,500+",
-    label: "Class Completed",
-  },
-  {
-    id: 3,
-    icon: "stat-3.png",
-    value: "100+",
-    label: "Experts Instructors",
-  },
-  {
-    id: 4,
-    icon: "stat-4.png",
-    value: "6,561+",
-    label: "Students Enrolled",
-  },
-];
+const HomeStats = async () => {
+  const dynamicStats = await fetchStats();
 
-const HomeStats = () => {
+  const stats = STATS_ITEMS.map((item) => {
+    const val = dynamicStats ? dynamicStats[item.key] : item.defaultVal;
+    return {
+      id: item.id,
+      icon: item.icon,
+      value: `${val.toLocaleString()}+`,
+      label: item.label,
+    };
+  });
+
   return (
     <section className="py-[80px] bg-edblue">
       <div className="mx-[19.7%] xxxl:mx-[14.7%] xxl:mx-[9.7%] xl:mx-[3.2%] md:mx-[15px]">
@@ -58,3 +45,4 @@ const HomeStats = () => {
 };
 
 export default HomeStats;
+
