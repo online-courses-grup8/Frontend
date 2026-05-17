@@ -1,4 +1,11 @@
 import RegisterForm from "@/components/common/register/RegisterForm";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Register",
+  description: "Create a new Edutics account to start your learning journey today.",
+};
+
 
 export default function RegisterPage() {
   return (

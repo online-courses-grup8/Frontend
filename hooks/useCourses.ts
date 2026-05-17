@@ -33,38 +33,49 @@ export const useCourses = (
     const loadData = async () => {
       setLoading(true);
       try {
-        // If searching, fetch a larger limit (100) to allow robust client-side filtering
-        const fetchLimit = searchQuery ? 100 : initialLimit;
-        const fetchPage = searchQuery ? 1 : currentPage;
-
-        const res = await fetchCourses(fetchPage, fetchLimit, categorySlug);
-        console.log(
-          "[useCourses] Fetched courses for client-side filtering:",
-          res,
-          "for category:",
-          categorySlug
-        );
-
-        let filteredResults = res.results;
         if (searchQuery) {
+          // If searching, fetch a larger limit (100) and pass searchQuery to allow robust backend/client-side filtering
+          const res = await fetchCourses(1, 100, categorySlug, searchQuery);
+          console.log(
+            "[useCourses] Fetched courses for search client-side filtering:",
+            res,
+            "for category:",
+            categorySlug
+          );
+
+          let filteredResults = res.results;
           const q = searchQuery.toLowerCase().trim();
           filteredResults = res.results.filter(
             (c) =>
               c.title.toLowerCase().includes(q) ||
               (c.categoryName && c.categoryName.toLowerCase().includes(q))
           );
+
+          // Paginate the filtered results on the client side
+          const totalItems = filteredResults.length;
+          const calculatedTotalPages = Math.ceil(totalItems / initialLimit) || 1;
+          const startIndex = (currentPage - 1) * initialLimit;
+          const paginatedResults = filteredResults.slice(startIndex, startIndex + initialLimit);
+
+          setCourses(paginatedResults);
+          setTotalPages(calculatedTotalPages);
+        } else {
+          // Standard pagination: Rely entirely on server-side pagination and total pages
+          const res = await fetchCourses(currentPage, initialLimit, categorySlug);
+          console.log(
+            "[useCourses] Fetched paginated courses from server:",
+            res,
+            "page:",
+            currentPage,
+            "totalPages:",
+            res.totalPages
+          );
+
+          setCourses(res.results);
+          setTotalPages(res.totalPages || 1);
         }
-
-        // Paginate the filtered results on the client side
-        const totalItems = filteredResults.length;
-        const calculatedTotalPages = Math.ceil(totalItems / initialLimit);
-        const startIndex = (currentPage - 1) * initialLimit;
-        const paginatedResults = filteredResults.slice(startIndex, startIndex + initialLimit);
-
-        setCourses(paginatedResults);
-        setTotalPages(calculatedTotalPages || 1);
       } catch (error) {
-        console.error(error);
+        console.error("[useCourses] Error loading courses:", error);
       } finally {
         setLoading(false);
       }

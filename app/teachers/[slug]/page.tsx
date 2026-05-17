@@ -7,10 +7,33 @@ import { getAssetPath } from "@/lib/assets";
 import SocialShare from "@/components/ui/SocialShare";
 import TeacherSlider from "@/components/common/teacherDetails/TeacherSlide";
 
+import type { Metadata } from "next";
+
 interface PageProps {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  try {
+    const data = await getTeacherDetail(slug);
+    if (!data) {
+      return {
+        title: "Teacher Not Found",
+      };
+    }
+    return {
+      title: `${data.name} - Teacher Details`,
+      description: data.bio || `Meet our expert instructor ${data.name} on Edutics.`,
+    };
+  } catch (error) {
+    return {
+      title: "Teacher Details",
+      description: "Meet our expert instructors on Edutics.",
+    };
+  }
 }
 
 const TeacherDetailPage = async ({ params }: PageProps) => {

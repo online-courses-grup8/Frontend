@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import ContactInfoItem from "@/components/ui/contact/ContactInfoItem";
 import FeedbackForm from "@/components/ui/Form";
@@ -5,6 +6,12 @@ import { CONTACT_INFO_ITEMS } from "@/constants/contact/ContactData";
 import { getAssetPath } from "@/lib/assets";
 import Image from "next/image";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Contact Us",
+  description: "Get in touch with the Edutics support and administration team.",
+};
+
 
 export default function ContactSection() {
   return (

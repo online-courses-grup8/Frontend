@@ -12,6 +12,13 @@ import HomePartners from "@/components/ui/home/HomePartners";
 import HomeStats from "@/components/ui/home/HomeStats";
 import HomeTestimonials from "@/components/ui/home/HomeTestimonials";
 
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Edutics",
+  description: "Edutics - Premium Online Course and Education Platform",
+};
+
 export default async function Home() {
   return (
     <main>

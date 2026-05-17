@@ -14,8 +14,8 @@ import EnrolledCourseList from "@/components/common/myCourse/EnrolledCourseList"
 import { auth } from "@/auth";
 
 export const metadata: Metadata = {
-  title: "My Courses | Online Course Platform",
-  description: "View and continue your enrolled courses.",
+  title: "My Courses",
+  description: "View and continue your enrolled courses on Edutics.",
 };
 
 export default async function MyCoursesPage() {
